@@ -1,0 +1,23 @@
+/* Preview candidate: editable lines stay in place while punctuation is hidden. */
+.markdown-editor.live .cm-line{min-height:28px;color:var(--ink);font-weight:400;font-style:normal;text-decoration:none}
+.markdown-editor.live .cm-line span{color:inherit;font-weight:inherit;font-style:inherit;text-decoration:inherit}
+.markdown-editor.live .cm-line .cm-md-strong{font-weight:700}
+.markdown-editor.live .cm-line .cm-md-emphasis{font-style:italic}
+.markdown-editor.live .cm-line .cm-md-strike{text-decoration:line-through}
+.markdown-editor.live .cm-line.cm-md-heading{font-family:Playfair,Georgia,serif;font-weight:500;line-height:1.45;padding:7px 0!important}
+.markdown-editor.live .cm-line.cm-md-h1{font-size:28px}.markdown-editor.live .cm-line.cm-md-h2{font-size:23px}.markdown-editor.live .cm-line.cm-md-h3{font-size:19px}
+.markdown-editor.live .cm-line.cm-md-h4{font-size:17px}.markdown-editor.live .cm-line.cm-md-h5{font-size:16px}.markdown-editor.live .cm-line.cm-md-h6{font-size:14px;color:var(--muted)}
+.markdown-editor.live .cm-md-list-marker{display:inline-block;min-width:1.2em;color:var(--muted);user-select:none}
+.markdown-editor.live .cm-md-checkbox{width:14px;height:14px;margin:0 9px 0 0;vertical-align:-1px;accent-color:var(--red);cursor:pointer}
+.markdown-editor.live .cm-line.cm-md-quote{border-left:2px solid var(--red);padding-left:14px!important;color:var(--muted)}
+.markdown-editor.live .cm-md-inline-code{font:12px/1.8 Consolas,monospace;background:var(--focus-wash);border-radius:3px;padding:2px 3px}
+.markdown-editor.live .cm-md-link{color:#dca4af!important;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=light] .markdown-editor.live .cm-md-link{color:#9c3449!important}
+.markdown-editor.live .cm-line.cm-md-code-line{font:12px/1.9 Consolas,monospace;background:var(--focus-wash);padding:0 12px!important;min-height:23px}
+.markdown-editor.live .cm-line.cm-md-fence-line{min-height:10px;line-height:10px;font-size:8px}
+.markdown-editor.live .cm-line.cm-md-table-line{font:11px/1.7 Inter,sans-serif;min-height:34px;border-bottom:1px solid var(--line)}
+.markdown-editor.live .cm-md-table-cell{display:inline-block;min-width:80px;padding:6px 8px;border-left:1px solid var(--line)}
+.markdown-editor.live .cm-line.cm-md-table-header{font-weight:500;background:var(--focus-wash);border-top:1px solid var(--line)}
+.markdown-editor.live .cm-line.cm-md-table-divider{min-height:4px;font-size:2px;line-height:4px}
+.markdown-editor.live .cm-md-rule{display:inline-block;width:100%;height:1px;vertical-align:middle;background:var(--line)}
+.markdown-editor.live .cm-line.cm-md-raw{font:12px/1.9 Consolas,monospace;background:var(--focus-wash);padding:2px 4px!important;min-height:26px}

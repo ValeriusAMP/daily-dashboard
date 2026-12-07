@@ -1,0 +1,84 @@
+const {chromium,expect}=require('@playwright/test');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {Repository}=require('../electron/repository.cjs');
+
+(async()=>{
+ const info=JSON.parse(await fs.readFile('.runtime/native-qa-current.json','utf8'));
+ const browser=await chromium.connectOverCDP(`http://127.0.0.1:${info.port}`);
+ const page=browser.contexts()[0].pages()[0],repo=await new Repository(info.vault).init(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ if(process.argv.includes('--restart')){
+  await page.getByText('Saved while closing',{exact:true}).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.getByText('Saved while closing',{exact:true}).click();
+  await expect(page.locator('.cm-content')).toContainText('Body persisted without Save');
+  await page.getByTitle('Close editor',{exact:true}).click();
+  await page.waitForTimeout(4500);
+  const metrics=JSON.parse(await fs.readFile(path.join(info.qa,'metrics.json'),'utf8'));
+  const idle={processes:metrics.length,workingSetMiB:metrics.reduce((n,m)=>n+m.memory.workingSetSize,0)/1024,privateMiB:metrics.reduce((n,m)=>n+(m.memory.privateBytes||0),0)/1024,cpuPercent:metrics.reduce((n,m)=>n+m.cpu.percentCPUUsage,0)};
+  await fs.writeFile(path.join(info.qa,'idle-metrics.json'),JSON.stringify(idle,null,2));console.log('Idle after restart:',JSON.stringify(idle));
+  console.log('Packaged restart passed: workspace selection, board properties, title and Markdown persisted.');
+  await Promise.all([page.waitForEvent('close'),fs.writeFile(path.join(info.qa,'close-request'),'close')]);
+  return;
+ }
+ await page.getByText('Native acceptance task',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>!!window.dashboard),true);
+ assert.equal(await page.locator('.preview-banner').count(),0);
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ const original=(await repo.list()).tasks[0];
+ await page.getByText(original.title,{exact:true}).click();
+ await page.getByLabel('Task title',{exact:true}).fill('Native autosaved title');
+ await expect.poll(async()=>(await repo.list()).tasks[0].title).toBe('Native autosaved title');
+ await page.getByLabel('Toggle checklist item').first().check();
+ await expect.poll(async()=>(await repo.list()).tasks[0].body).toContain('- [x] Parent');
+ await page.getByTitle('Toggle Markdown source',{exact:true}).click();
+ await page.locator('.cm-content').fill('## Real desktop notes\n\n- [x] Parent\n  - [x] Child\n\nBody persisted without Save.\n');
+ await page.getByLabel('Deadline',{exact:true}).fill('2026-12-12');
+ await expect.poll(async()=>(await repo.list()).tasks[0].body).toContain('- [x] Child');
+ await page.getByText('Saved to Markdown',{exact:true}).waitFor();
+ await fs.appendFile(path.join(info.vault,'tasks',original.filename),'\nExternal file edit.\n');
+ await expect(page.locator('.cm-content')).toContainText('External file edit.');
+ await page.getByLabel('Task title',{exact:true}).fill('Local conflict draft');
+ await fs.appendFile(path.join(info.vault,'tasks',original.filename),'\nConcurrent edit.\n');
+ await page.getByText('Review external change',{exact:true}).waitFor();
+ assert.equal((await repo.list()).tasks[0].title,'Native autosaved title');
+ await page.getByRole('button',{name:'Save draft as new task',exact:true}).click();
+ await expect.poll(async()=>(await repo.list()).tasks.length).toBe(2);
+ for(const title of ['Native autosaved title','Local conflict draft (recovered)']){
+  await page.getByText(title,{exact:true}).click();await page.getByLabel('Task actions').click();
+  await page.getByRole('button',{name:'Archive task',exact:true}).click();
+ }
+ await page.getByRole('button',{name:'New task',exact:true}).click();
+ await page.getByLabel('New task title').fill('Keep on board');
+ await page.getByRole('button',{name:'Create task',exact:true}).click();
+ await page.getByTitle('Close editor',{exact:true}).click();
+ await page.locator('nav').getByRole('button',{name:/Archive/}).click();
+ await page.getByRole('button',{name:'Export JSON',exact:true}).click();
+ await page.locator('.export-receipt').filter({hasText:'2 tasks exported'}).waitFor();
+ const json=JSON.parse(await fs.readFile(info.exportPath,'utf8'));
+ assert.equal(json.summary.task_count,2);assert.match(json.tasks.find(t=>t.id===original.id).markdown,/Concurrent edit/);
+ assert.equal((await repo.list()).tasks.length,1);assert.equal((await repo.list(true)).tasks.length,2);
+ await page.getByLabel('Workspace menu').click();await page.getByRole('button',{name:'Deleted tasks',exact:true}).click();
+ await page.locator('.result-row').filter({hasText:'Native autosaved title'}).getByRole('button',{name:'Recover',exact:true}).click();
+ await expect.poll(async()=>(await repo.list()).tasks.length).toBe(2);
+ await page.locator('nav').getByRole('button',{name:/Board/}).click();
+ await page.getByText('Keep on board',{exact:true}).click();
+ await page.getByTitle('Toggle Markdown source',{exact:true}).click();
+ await page.locator('.cm-content').fill('Body persisted without Save.\n');
+ await page.getByText('Saved to Markdown',{exact:true}).waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ await page.screenshot({path:'../docs/verification/screenshots/v1-native-packaged.png'});
+ await expect.poll(async()=>{try{return JSON.parse(await fs.readFile(path.join(info.qa,'metrics.json'),'utf8')).length;}catch{return 0;}}).toBeGreaterThan(0);
+ await page.waitForTimeout(3000);
+ const metrics=JSON.parse(await fs.readFile(path.join(info.qa,'metrics.json'),'utf8'));
+ const memory={processes:metrics.length,workingSetMiB:metrics.reduce((n,m)=>n+m.memory.workingSetSize,0)/1024,privateMiB:metrics.reduce((n,m)=>n+(m.memory.privateBytes||0),0)/1024,cpuPercent:metrics.reduce((n,m)=>n+m.cpu.percentCPUUsage,0)};
+ assert.deepEqual(errors,[]);
+ // Closing immediately after an edit must flush the pending 650 ms autosave.
+ await page.getByLabel('Task title',{exact:true}).fill('Saved while closing');
+ await Promise.all([page.waitForEvent('close',{timeout:5000}),fs.writeFile(path.join(info.qa,'close-request'),'close')]);
+ await expect.poll(async()=>(await repo.list()).tasks.some(t=>t.title==='Saved while closing')).toBe(true);
+ await fs.writeFile(path.join(info.qa,'acceptance.json'),JSON.stringify({passed:true,memory,checks:['native bridge','autosave title/body/checklists/properties','external edits','conflict recovery','archive JSON real disk','Recovery','close flush']},null,2));
+ console.log('Packaged native checks passed:',JSON.stringify(memory));
+})().catch(e=>{console.error(e);process.exit(1);});

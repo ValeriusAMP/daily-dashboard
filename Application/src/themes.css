@@ -1,0 +1,86 @@
+/* Shared accents and interaction feedback. Dark is the default theme. */
+:root{--number-accent:#ce7887}
+.numeric-accent,.priority-heading .priority-mark,.column-heading>span,.nav-toolbar nav>button>span{color:var(--number-accent);font-variant-numeric:tabular-nums}
+.date-parts{white-space:nowrap}
+.deadline{font-size:12px;line-height:1.3;padding:5px 7px;gap:2px;flex-direction:column;align-items:flex-end;border-radius:5px}
+.deadline .numeric-accent{font-weight:500}
+.deadline-state{display:flex;align-items:center;gap:3px;font-size:9px;line-height:1.3}
+.header-date{font-size:11px}
+.theme-toggle{width:30px;height:30px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;transition:background .2s,box-shadow .2s}
+.theme-toggle:hover{box-shadow:0 0 13px rgba(200,16,46,.1)}
+.nav-toolbar nav>button.active:after{
+ height:1.5px;border-radius:2px;
+ background:linear-gradient(90deg,transparent,rgba(200,16,46,.85) 23%,rgba(230,57,86,.9) 50%,rgba(200,16,46,.45) 80%,transparent);
+ box-shadow:0 0 8px rgba(200,16,46,.18);
+}
+.search-box{position:relative;border-radius:6px;padding:4px 8px;min-width:0;transition:background .2s,box-shadow .2s}
+.search-box input{min-width:0}
+.search-box:after{content:'';position:absolute;bottom:0;left:8px;right:8px;height:1px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,var(--red),rgba(230,57,86,.7),transparent);transition:opacity .2s}
+.search-box:focus-within{background:rgba(200,16,46,.035);box-shadow:0 0 0 1px rgba(200,16,46,.18),0 0 18px rgba(200,16,46,.08)}
+.search-box:focus-within:after{opacity:1}
+.search-box input:focus-visible{outline:none}
+.primary-button{position:relative;color:#fff5ed;transition:background .2s,box-shadow .2s}
+.primary-button:after{content:'';position:absolute;top:0;left:8px;right:8px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,223,228,.35),transparent)}
+.primary-button:hover,.primary-button:focus-visible,.primary-button:active{color:#fff5ed;box-shadow:0 0 0 1px rgba(230,57,86,.2),0 0 20px rgba(200,16,46,.2)}
+.welcome .primary-button svg{color:#fff5ed}
+.new-task-dialog:focus-within{box-shadow:inset 0 1px 0 rgba(200,16,46,.65),0 0 30px rgba(200,16,46,.07),0 25px 90px #0008}
+
+/* A near-white canvas with a slight warm tint and the original crimson. */
+:root[data-theme=light]{
+ color-scheme:light;--bg:#f7f6f3;--elevated:#fdfcfb;--ink:#222226;--muted:#625e5b;--faint:#78716b;
+ --line:rgba(38,34,34,.13);--green:#407253;--amber:#856023;--number-accent:#c8102e;
+}
+:root[data-theme=light] button:hover{color:var(--ink)}
+:root[data-theme=light] ::selection{background:rgba(200,16,46,.18)}
+:root[data-theme=light] .icon-button:hover,:root[data-theme=light] .add-task:hover,:root[data-theme=light] .popover button:hover{background:rgba(38,34,34,.045)}
+:root[data-theme=light] .task-card{
+ background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.95),transparent 75%),linear-gradient(145deg,rgba(255,255,255,.78),rgba(245,243,240,.58));
+ border-color:rgba(65,51,51,.13);border-top-color:rgba(255,255,255,.95);border-bottom-color:rgba(65,51,51,.12);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(58,44,44,.035);
+}
+:root[data-theme=light] .task-card:hover{
+ background:radial-gradient(ellipse at 12% 0%,#fff,transparent 75%),linear-gradient(145deg,rgba(255,255,255,.95),rgba(249,247,245,.8));
+ border-color:rgba(65,51,51,.2);border-top-color:#fff;box-shadow:inset 0 1px 0 #fff,0 5px 18px rgba(58,44,44,.065);
+}
+:root[data-theme=light] .task-card.selected{
+ background:radial-gradient(ellipse at 50% 0%,rgba(200,16,46,.085),transparent 75%),linear-gradient(145deg,rgba(255,255,255,.96),rgba(249,245,245,.86));
+ border-color:rgba(200,16,46,.25);border-top-color:rgba(200,16,46,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 18px rgba(58,44,44,.05);
+}
+:root[data-theme=light] .completed .card-title{color:#69635f}
+:root[data-theme=light] .deadline{background:rgba(38,34,34,.035)}
+:root[data-theme=light] .deadline.today{background:rgba(166,117,38,.075)}
+:root[data-theme=light] .deadline.overdue{color:#ad2038;background:rgba(200,16,46,.055)}
+:root[data-theme=light] .editor-panel{background:#fcfbf9}
+:root[data-theme=light] .mode.active,:root[data-theme=light] .properties select,:root[data-theme=light] .properties input{background:rgba(38,34,34,.035)}
+:root[data-theme=light] .properties select option{background:#fcfbf9}
+:root[data-theme=light] .md-rendered a{color:#a11e36}
+:root[data-theme=light] .md-rendered pre{background:#f2efeb}
+:root[data-theme=light] .md-rendered code{background:rgba(38,34,34,.045)}
+:root[data-theme=light] .md-rendered pre code{background:none}
+:root[data-theme=light] .md-rendered th{background:rgba(38,34,34,.035)}
+:root[data-theme=light] .document-end{color:var(--faint)}
+:root[data-theme=light] .popover{background:#fdfcfb;border-color:var(--line);box-shadow:0 12px 35px rgba(58,44,44,.12)}
+:root[data-theme=light] .preview-banner{background:rgba(166,117,38,.045);border-color:rgba(166,117,38,.15)}
+:root[data-theme=light] .global-alert,:root[data-theme=light] .save-state.error,:root[data-theme=light] .save-state.conflict{color:#ad2038}
+:root[data-theme=light] .save-alert{color:#943047}
+:root[data-theme=light] .toast{background:#fffdfb;border-color:var(--line);box-shadow:0 8px 30px rgba(58,44,44,.12)}
+:root[data-theme=light] .modal-backdrop{background:rgba(44,36,39,.18)}
+:root[data-theme=light] .new-task-dialog{background:#fcfbf9;border-color:var(--line);box-shadow:inset 0 1px 0 rgba(200,16,46,.4),0 25px 70px rgba(58,44,44,.16)}
+:root[data-theme=light] .new-task-dialog:focus-within{box-shadow:inset 0 1px 0 rgba(200,16,46,.6),0 0 25px rgba(200,16,46,.055),0 25px 70px rgba(58,44,44,.16)}
+:root[data-theme=light] .dialog-top .eyebrow{color:var(--number-accent)}
+:root[data-theme=light] .primary-button,:root[data-theme=light] .primary-button:hover,:root[data-theme=light] .welcome .primary-button svg{color:#fff5ed}
+:root[data-theme=light] .board-scroll,:root[data-theme=light] .editor-scroll{scrollbar-color:#ccc5be transparent}
+
+/* Stronger crimson against the light canvas; dark accents stay at their baseline. */
+:root[data-theme=light] .masthead:after{height:1.5px;background:linear-gradient(90deg,transparent,rgba(200,16,46,.9) 18%,rgba(200,16,46,.5) 58%,transparent)}
+:root[data-theme=light] .column-heading:after{height:2px;width:50px;background:linear-gradient(90deg,var(--red),rgba(200,16,46,.3))}
+:root[data-theme=light] .page-heading .eyebrow:before{height:2px;opacity:1}
+:root[data-theme=light] .nav-toolbar nav>button.active:after{height:2px;background:linear-gradient(90deg,transparent,var(--red) 23%,var(--red) 50%,rgba(200,16,46,.7) 80%,transparent);box-shadow:0 0 8px rgba(200,16,46,.24)}
+:root[data-theme=light] .task-card.selected:after{height:2px;background:linear-gradient(90deg,transparent,var(--red) 24%,var(--red) 52%,rgba(200,16,46,.6) 78%,transparent)}
+:root[data-theme=light] .document-rule{background:linear-gradient(90deg,var(--red),rgba(200,16,46,.45) 30%,var(--line) 80%)}
+:root[data-theme=light] .search-box:focus-within{background:rgba(200,16,46,.055);box-shadow:0 0 0 1px rgba(200,16,46,.4),0 0 18px rgba(200,16,46,.1)}
+:root[data-theme=light] .board-cell.drop-target{background:radial-gradient(ellipse at 50% 45%,rgba(200,16,46,.12),transparent 85%);box-shadow:inset 0 0 0 1px rgba(200,16,46,.4),inset 0 0 22px rgba(200,16,46,.07),0 0 22px rgba(200,16,46,.1)}
+:root[data-theme=light] .task-card.insert-before:before{background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent)}
+:root[data-theme=light] .headline-save{border-color:rgba(200,16,46,.5);background:rgba(200,16,46,.07)}
+
+@media(prefers-reduced-motion:reduce){.theme-toggle,.search-box,.search-box:after,.primary-button{transition:none}}

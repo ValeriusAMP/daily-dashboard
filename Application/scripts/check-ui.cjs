@@ -1,0 +1,22 @@
+const {chromium}=require('@playwright/test');
+const fs=require('node:fs/promises');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1500,height:980}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:5173');await page.getByText('AI Projects',{exact:true}).waitFor();await fs.mkdir('../docs/verification/screenshots',{recursive:true});await page.screenshot({path:'../docs/verification/screenshots/board.png'});
+ assert.equal(await page.locator('.board-cell').count(),9);
+ await page.getByText('AI Projects',{exact:true}).click();await page.locator('.cm-editor').waitFor();await page.screenshot({path:'../docs/verification/screenshots/board-and-editor.png'});
+ await page.getByLabel('Task title',{exact:true}).fill('AI Projects revised');await page.getByText('Saved to Markdown').waitFor();
+ await page.getByRole('button',{name:'</> Source',exact:true}).click();await page.locator('.cm-content').fill('## Edited heading\n\n- [ ] Parent\n  - [ ] Child\n\n**Bold** and *italic*.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n');await page.getByText('Saved to Markdown').waitFor();await page.getByRole('button',{name:'Live preview',exact:true}).click();
+ await page.getByTitle('Expand editor',{exact:true}).click();await page.screenshot({path:'../docs/verification/screenshots/expanded-editor.png'});await page.getByTitle('Restore board',{exact:true}).click();
+ await page.getByLabel('Deadline',{exact:true}).fill('2026-11-06');await page.getByText('Saved to Markdown').waitFor();await page.getByTitle('Close editor',{exact:true}).click();
+ await page.getByRole('button',{name:'New task',exact:true}).click();await page.getByLabel('New task title').fill('UI acceptance task');await page.getByRole('button',{name:'Create task',exact:true}).click();await page.getByLabel('Task title',{exact:true}).waitFor();await page.getByTitle('Close editor',{exact:true}).click();
+ await page.getByLabel('Search tasks',{exact:true}).fill('acceptance');assert.equal(await page.locator('.result-row').count(),1);await page.getByTitle('Clear search').click();
+ await page.getByText('UI acceptance task',{exact:true}).click();await page.getByLabel('Task actions').click();await page.getByRole('button',{name:'Archive task',exact:true}).click();await page.waitForTimeout(250);await page.locator('nav').getByRole('button',{name:/Archive/}).click();assert.equal(await page.locator('.result-title').filter({hasText:'UI acceptance task'}).count(),1);await page.getByRole('button',{name:'Restore',exact:true}).click();
+ await page.locator('nav').getByRole('button',{name:/Board/}).click();await page.getByText('UI acceptance task',{exact:true}).click();await page.getByLabel('Task actions').click();await page.getByRole('button',{name:'Move to recovery',exact:true}).click();await page.getByLabel('Workspace menu').click();await page.getByRole('button',{name:'Deleted tasks',exact:true}).click();await page.getByRole('button',{name:'Recover',exact:true}).click();
+ await page.locator('nav').getByRole('button',{name:/Board/}).click();const card=page.locator('.task-card').filter({hasText:'UI acceptance task'});await card.dragTo(page.getByLabel('Low priority, Done',{exact:true}));await page.waitForTimeout(300);assert.equal(await page.getByLabel('Low priority, Done',{exact:true}).getByText('UI acceptance task',{exact:true}).count(),1);
+ await page.reload();await page.getByLabel('Low priority, Done',{exact:true}).getByText('UI acceptance task',{exact:true}).waitFor();
+ await page.setViewportSize({width:980,height:760});await page.getByText('AI Projects revised',{exact:true}).click();await page.screenshot({path:'../docs/verification/screenshots/small-desktop.png'});await page.getByTitle('Close editor',{exact:true}).click();
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'../docs/verification/screenshots/narrow.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.deepEqual(errors,[]);await browser.close();console.log('UI acceptance passed: editor, autosave, source, create, search, archive, recovery, drag, reload, smaller layouts.');
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,62 @@
+VC DAILY DASHBOARD 1.2.0
+Windows x64
+
+LOCAL MACHINE COMPATIBILITY UPDATE
+Smart App Control currently blocks this unsigned installer on the development
+machine. From the source project, use Run Dashboard Locally.cmd for the tested
+local-development launch through the existing Electron runtime. This preserves
+Windows protections. It is not a standalone distribution workaround; trusted
+code signing remains outstanding for the installable release.
+
+INSTALL
+1. Open VC-Daily-Dashboard-Setup-1.2.0-x64.exe.
+2. Keep the current-user option and choose where to install the app.
+3. Open VC Daily Dashboard from the desktop or Start menu.
+4. Choose a dedicated folder for your tasks, separate from the installation folder.
+
+This is a complete offline installer. Node, npm, a browser and the source
+project are not required on the recipient's computer.
+
+YOUR FILES
+Task notes are ordinary Markdown files in your chosen folder's tasks directory.
+Title, properties, checklists and note edits autosave after a brief pause
+(650 ms). You do not need to click Save. Closing the app waits for pending
+changes. A failed save or conflict keeps your draft available.
+
+Archive > Export JSON is different: choose where to save the export file.
+After verification, exported originals move to Recovery and leave the archive.
+The JSON contains complete notes and metadata for preparing a report.
+
+APP AND DATA LOCATIONS
+The installer creates one application directory and desktop/Start menu shortcuts.
+Preferences and Chromium's standard local cache use:
+  %APPDATA%\VC Daily Dashboard
+Your chosen task folder contains tasks plus a .dashboard support directory.
+No service, tray process, startup task, account or cloud sync is configured.
+Closing the last app window exits the app.
+
+UNINSTALL
+Use Windows Installed apps > VC Daily Dashboard > Uninstall.
+Your separate task folder is left intact. Preferences are retained for reinstall.
+
+RELEASE NOTES
+The custom black icon uses the original white/ivory and crimson V.C monogram.
+Dark is the default; light mode remains available and remembered.
+This first internal release is unsigned. Windows may show an unknown publisher
+or reputation warning. A trusted code-signing certificate is not included.
+Version 1.2 includes the approved formatted-editor fix, groups, weekly recurring
+tasks and corrected group layouts. Click to edit formatted text; double-click
+for Markdown and Escape to return. Enter continues checklists on the new line.
+Create groups under the headline or assign them in the task editor. Group
+labels filter the board. Empty groups remain available.
+Use Repeat to choose weekdays and starting content. Done prepares the next
+occurrence with unchecked template items; the finished task keeps its notes.
+Archiving alone does not repeat it. Recovery journals protect interrupted
+completion writes. Groups/repeat settings now persist in the Markdown workspace.
+All 52 tests and production renderer/real-file integration checks passed.
+Native-window automation was unavailable; the shell launch still hit the known
+Windows sandbox restriction. No security settings were changed. A full native
+window or install/uninstall acceptance run is not claimed for this release.
+See RELEASE-NOTES.md in this folder for the exact verification scope.
+
+You can share the single Setup EXE; START-HERE.txt is an optional companion.
