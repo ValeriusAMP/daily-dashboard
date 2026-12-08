@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const { mkdirSync } = require('node:fs');
 const { Repository } = require('./repository.cjs');
 const installCloseGuard = require('./close-guard.cjs');
+const {readAlerts, writeAlerts} = require('./alert-store.cjs');
 let win, repo;
 const dev = process.env.DASHBOARD_DEV === '1';
 app.setName('VC Daily Dashboard');
@@ -25,6 +26,7 @@ app.whenReady().then(async () => {
     if (choice === 1) event.preventDefault();
   });
   const prefs = path.join(app.getPath('userData'), 'workspace.json');
+  const alertsFile = path.join(app.getPath('userData'), 'alerts.json');
   try { const p = JSON.parse(await fs.readFile(prefs, 'utf8')); repo = new Repository(p.folder);await repo.init(); } catch { /* A selected repository retries recovery on list; errors remain visible. */ }
   ipcMain.handle('dashboard', async (event, action, ...args) => {
     if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return { error: 'Invalid sender' };
@@ -36,6 +38,8 @@ app.whenReady().then(async () => {
         const next = await new Repository(result.filePaths[0]).init();
         await fs.writeFile(prefs, JSON.stringify({ folder: next.folder })); repo = next; value = await repo.list();
       } else if (action === 'list') value = repo ? await repo.list(!!args[0]) : { tasks: [], issues: [], folder: null };
+      else if (action === 'listAlerts') value = await readAlerts(alertsFile);
+      else if (action === 'saveAlerts') value = await writeAlerts(alertsFile, args[0]);
       else if (!repo) throw Error('Choose a task folder first.');
       else if (action === 'create') value = await repo.create(args[0]);
       else if (action === 'createGroup') value = await repo.createGroup(args[0]);

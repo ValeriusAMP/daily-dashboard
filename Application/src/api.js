@@ -47,6 +47,10 @@ async function exportDemoArchive(){
 export async function call(action, ...args) {
   if (isDesktop) { const result = await window.dashboard.call(action, ...args); if (result.error) throw Object.assign(Error(result.error), {code:result.code}); return result.value; }
   if(action==='exportArchive')return exportDemoArchive();
+  if(action==='listAlerts')return JSON.parse(localStorage.getItem('vc-demo-alerts')||'[]');
+  if(action==='saveAlerts'){
+    localStorage.setItem('vc-demo-alerts', JSON.stringify(args[0]));return args[0];
+  }
   if(action==='list'||action==='choose'){
     const groups=readGroups();return {tasks:readTasks().filter(t=>!!t.deleted===!!args[0]).map(t=>publicTask(t,groups)),groups,issues:[],folder:'Design preview'};
   }

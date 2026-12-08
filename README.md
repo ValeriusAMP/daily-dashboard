@@ -1,5 +1,13 @@
 # Daily Dashboard · v1.2.0
 
+## Alerts
+
+Above the board, choose **New reminder** and enter a name and date. Check **Repeat monthly** to use that calendar day every month. Shorter months use their last day without changing the original repeat day. Leave **Days to show in advance** blank to show the reminder only from its due date onward.
+
+The dashboard distinguishes **Upcoming**, **Due today**, and **Overdue**. Missed reminders stay visible until you mark them **Done**. A monthly reminder advances to its next future occurrence without creating a backlog. Use **Manage reminders** to see, edit, or delete reminders that aren't on the board yet.
+
+Alerts are in-app only. The desktop app stores them independently of the task folder on that device; the browser preview stores them in that browser. They do not sync between the two.
+
 ## Fresh checkout
 
 Install Node.js with npm, then run the following from the repository root:

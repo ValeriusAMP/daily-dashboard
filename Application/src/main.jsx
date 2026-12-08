@@ -16,6 +16,7 @@ import ShortcutGuide from './ShortcutGuide';
 import TaskBadges from './TaskBadges';
 import GroupDialog from './GroupDialog';
 import './planning.css';
+import Alerts from './Alerts';
 const statuses=['todo','doing','done'],priorities=['high','medium','low'];
 const names={todo:'To do',doing:'Doing',done:'Done',high:'High',medium:'Medium',low:'Low'};
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -110,6 +111,7 @@ function App(){
  {issues.length>0&&<div className="file-issues"><button onClick={()=>setShowIssues(!showIssues)}><AlertCircle size={14}/><span className="numeric-accent">{issues.length}</span> file{issues.length>1?'s':''} need attention <ChevronDown size={12}/></button>{showIssues&&<ul>{issues.map(x=><li key={x}>{x}</li>)}</ul>}</div>}
  <main className={`workspace ${selected?'has-editor':''} ${expanded?'writing':''}`} style={{'--panel-width':`${width}px`}}>
  <section className="board-pane" aria-label="Task workspace">
+ <Alerts/>
  <div className="page-heading"><div><p className="eyebrow">Your workspace / <span className="numeric-accent">{view==='board'?'01':view==='archive'?'02':'03'}</span></p>{!searching&&view==='board'?<WorkspaceHeadline/>:<h1>{searching?'Find a little clarity.':view==='archive'?'Room for what’s next.':'Pick up where you left off.'}</h1>}</div><span className="page-note">{view==='board'?<><span className="numeric-accent">{active.length}</span> tasks · one step at a time</>:view==='archive'?'Finished work, kept close.':'Deleted documents stay recoverable.'}</span></div>
  {supportsPlanning&&folder&&<div className="group-filter-bar"><label>Group<select aria-label="Filter by group" value={groupFilter} onChange={e=>selectGroup(e.target.value)}><option value="all">All groups</option><option value="ungrouped">No group</option>{groups.map(group=><option key={group.id} value={group.id}>{group.name}</option>)}</select></label><button className="new-group-button" onClick={()=>setGroupDialog({onCreated:group=>selectGroup(group.id)})}><Plus size={12}/>New group</button>{groupFilter!=='all'&&<button className="clear-group-filter" onClick={()=>selectGroup('all')}>Clear filter<X size={12}/></button>}<span className="group-filter-count">{view==='board'&&!searching?visibleActive.length:results.length} tasks{groupFilter!=='all'?' in this group':''}</span></div>}
  {view==='archive'&&folder&&<ArchiveExport count={archived.length} exporting={exporting} receipt={exportReceipt} onExport={exportArchive} onDismiss={()=>setExportReceipt(null)}/>}

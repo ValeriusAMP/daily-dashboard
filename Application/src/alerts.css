@@ -1,0 +1,27 @@
+.dashboard-alerts{margin:8px 0 20px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.alerts-toolbar,.alerts-actions,.alerts-form .alerts-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.alerts-toolbar{justify-content:space-between}
+.alerts-toolbar h2{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
+.alerts-actions button,.alert-done{min-height:36px}
+.alerts-list,.alerts-manage{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.alerts-scroll{max-height:min(26vh,220px);overflow:auto;scroll-padding:8px;padding-inline:2px}
+.alert-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--muted);border-radius:6px;background:var(--elevated)}
+.alert-card>div{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;min-width:0}
+.alert-card strong,.alerts-manage strong{overflow-wrap:anywhere}
+.alert-state{font-size:12px;font-weight:700;white-space:nowrap}
+.alert-date,.alerts-manage li>div>span{color:var(--muted);font-size:12px}
+.alert-today{border-inline-start-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--elevated));font-size:16px}
+.alert-today .alert-state{color:var(--ink);padding:2px 6px;background:color-mix(in srgb,var(--amber) 28%,var(--elevated));border-radius:4px}
+.alert-overdue{--alert-urgent:#ff9ca5;border-inline-start-color:var(--alert-urgent);background:color-mix(in srgb,var(--alert-urgent) 9%,var(--elevated))}
+:root[data-theme=light] .alert-overdue{--alert-urgent:#a32a38}
+.alert-overdue .alert-state{color:var(--alert-urgent)}
+.alert-done{flex-shrink:0}
+.alerts-form{display:grid;gap:12px}
+.alerts-form label{display:grid;gap:5px;font-size:14px}
+.alerts-form input:not([type=checkbox]){min-height:38px;min-width:0;width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:inherit;box-sizing:border-box}
+.alerts-form .alert-repeat{display:flex;align-items:center;gap:8px}
+.alerts-form p,.alerts-error{margin:0;font-size:13px}
+.alerts-form .alerts-actions{justify-content:flex-end}
+.alerts-manage li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 10px;border-bottom:1px solid var(--line);padding:5px 0}
+.alerts-manage li>div:first-child{display:grid;gap:3px;min-width:0}
+.alerts-confirm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;font-size:13px}
