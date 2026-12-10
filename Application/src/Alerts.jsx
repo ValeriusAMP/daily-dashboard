@@ -67,21 +67,17 @@ export default function Alerts() {
   const title = panel==='manage'?'Manage reminders':form?.id?'Edit reminder':'New reminder';
 
   return <section className={`dashboard-alerts${visible.length?' has-alerts':''}`} aria-label="Alerts">
-    <div className="alerts-toolbar">
-      <h2><Bell size={16} aria-hidden="true"/> Alerts</h2>
-      <div className="alerts-actions">
-        <button ref={manageButton} className="text-button" disabled={!items} onClick={() => {setPanel('manage');setError('');}}>Manage reminders</button>
-        <button ref={newButton} className="text-button" disabled={!items} onClick={() => openForm()}><Plus size={15} aria-hidden="true"/>New reminder</button>
-      </div>
-    </div>
+    <button ref={manageButton} className="icon-button alert-tool" title={visible.length?`Manage reminders (${visible.length} visible)`:'Manage reminders'} aria-label="Manage reminders" disabled={!items} onClick={() => {setPanel('manage');setError('');}}><Bell size={15} aria-hidden="true"/>{visible.length>0 && <span aria-hidden="true">{visible.length}</span>}</button>
+    <button ref={newButton} className="icon-button alert-tool" title="New reminder" aria-label="New reminder" disabled={!items} onClick={() => openForm()}><Plus size={15} aria-hidden="true"/></button>
     {!panel && errorMessage}
     <div className={visible.length?'alerts-scroll':undefined} role={visible.length?'region':undefined} aria-label={visible.length?'Visible reminders':undefined} tabIndex={visible.length?0:undefined} aria-live="polite">
       {visible.length>0 && <ul className="alerts-list">{visible.map(item => <li key={item.id} className={`alert-card alert-${item.status}`}>
-        <div><span className="alert-state">{labels[item.status]}</span><strong>{item.title}</strong><span className="alert-date">{dateLabel(item.date)}</span></div>
-        <button className="text-button alert-done" disabled={busy} aria-label={`Mark ${item.title} done`} onClick={() => done(item.id)}><Check size={16} aria-hidden="true"/> Done</button>
+        <Bell size={15} className="alert-bell" aria-hidden="true"/>
+        <div className="alert-copy"><strong title={item.title}>{item.title}</strong><span className="alert-state"><span>{labels[item.status]}</span> · {dateLabel(item.date)}</span></div>
+        <button className="icon-button alert-done" title="Done" disabled={busy} aria-label={`Mark ${item.title} done`} onClick={() => done(item.id)}><Check size={15} aria-hidden="true"/></button>
       </li>)}</ul>}
     </div>
-    {panel && <Dialog key={panel} title={title} onClose={dismiss} className="alert-dialog">
+    {panel && <Dialog key={panel} title={title} onClose={dismiss} className="repeat-dialog alert-dialog">
       {panel==='manage' ? <>
         {items.length===0?<p>No reminders scheduled.</p>:<ul className="alerts-manage">{[...items].sort(byDate).map(item => <li key={item.id}>
           <div><strong>{item.title}</strong><span>{dateLabel(item.date)}{item.monthly?` · Monthly on day ${item.day}`:''}{item.leadDays?` · ${item.leadDays} days ahead`:''}</span></div>
@@ -91,7 +87,7 @@ export default function Alerts() {
         </li>)}</ul>}
         {errorMessage}
         <button className="primary-button" data-autofocus disabled={busy} onClick={() => openForm(null,true)}><Plus size={15} aria-hidden="true"/> New reminder</button>
-      </> : <form className="alerts-form" onSubmit={submit}>
+      </> : <form className="repeat-form alerts-form" onSubmit={submit}>
         <label>Name<input required data-autofocus value={form.title} onChange={e => change('title',e.target.value)}/></label>
         <label>Date<input type="date" required value={form.date} onChange={e => change('date',e.target.value)}/></label>
         <label className="alert-repeat"><input type="checkbox" checked={form.monthly} onChange={e => change('monthly',e.target.checked)}/> Repeat monthly</label>

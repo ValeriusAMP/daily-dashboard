@@ -8,7 +8,7 @@ const {chromium} = require('@playwright/test');
   try {
     await server.listen();
     browser = await chromium.launch(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {});
-    const page = await browser.newPage({viewport:{width:800,height:900},timezoneId:'UTC'});
+    const page = await browser.newPage({viewport:{width:1180,height:900},timezoneId:'UTC'});
     page.setDefaultTimeout(4000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -16,6 +16,9 @@ const {chromium} = require('@playwright/test');
     await page.clock.install({time:date('2027-01-16')});
     await page.goto(server.resolvedUrls.local[0]);
     const alerts = page.getByRole('region', {name:'Alerts'});
+    const toolbar = page.locator('.nav-toolbar');
+    await toolbar.getByRole('region',{name:'Alerts'}).waitFor();
+    const initialBoardY = (await page.locator('.board-pane').boundingBox()).y;
     await alerts.getByRole('button',{name:'New reminder'}).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Name').fill('Send document');
@@ -31,6 +34,7 @@ const {chromium} = require('@playwright/test');
     await page.clock.setSystemTime(date('2027-01-20'));
     await page.clock.runFor(61_000);
     await alerts.getByText('Due today',{exact:true}).waitFor();
+    assert.equal((await page.locator('.board-pane').boundingBox()).y,initialBoardY);
     await page.clock.setSystemTime(date('2027-01-22'));
     await page.reload();
     await alerts.getByText('Overdue',{exact:true}).waitFor();
@@ -56,9 +60,16 @@ const {chromium} = require('@playwright/test');
     const lastDone = scrollArea.getByRole('button',{name:'Mark Reminder 8 done'});
     await lastDone.scrollIntoViewIfNeeded();
     assert.ok(await lastDone.isVisible());
-    assert.ok(await scrollArea.evaluate(el => el.scrollTop>0), 'The reminders must scroll without moving the task board');
+    assert.ok(await scrollArea.evaluate(el => el.scrollLeft>0), 'Reminders overflow horizontally');
+    assert.ok(await scrollArea.locator('li').evaluateAll(cards => cards.every(card => card.offsetTop === cards[0].offsetTop)), 'Reminders must remain on one line');
     await lastDone.click();
     await lastDone.waitFor({state:'hidden'});
+    for (const width of [390, 768, 820, 900, 1180]) {
+      await page.setViewportSize({width,height:760});
+      assert.ok(await toolbar.evaluate(el => el.scrollWidth <= el.clientWidth), `Toolbar overflows at ${width}px`);
+      const add = await alerts.getByRole('button',{name:'New reminder'}).boundingBox();
+      assert.ok(add && add.x+add.width<=width, `New reminder inaccessible at ${width}px`);
+    }
     assert.deepEqual(errors,[]);
     console.log('Browser check passed: add, quiet state, lead window, due, overdue after reload, done, recurrence, edit, delete and scrolling through a long list.');
   } finally {
