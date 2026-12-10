@@ -20,4 +20,5 @@ const path='dist/index.html',html=await readFile(path,'utf8');
 if(!html.includes('</title>')||html.includes('android-bridge.js'))throw Error('Build the renderer before adding the Android bridge');
 await writeFile(path,html.replace('</title>','</title><script src="./android-bridge.js"></script>'));
 const xml=await readFile('android/Manifest.xml','utf8');
-if(!xml.includes(`android:versionName="${manifest.version}"`))throw Error('Android and dashboard versions differ');
+const version=xml.match(/android:versionName="([^"]+)"/)?.[1];
+if(version!==manifest.version && !version?.startsWith(`${manifest.version}-android.`))throw Error('Android and dashboard versions differ');

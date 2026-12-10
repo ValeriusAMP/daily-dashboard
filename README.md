@@ -2,7 +2,7 @@
 
 ## Android tablet
 
-Download the signed APK from the [Android tablet release](https://github.com/ValeriusAMP/daily-dashboard/releases/tag/v1.3.0-android.1). It requires Android 10 or later and a current Android System WebView. Open the downloaded APK on the tablet to install. If Android asks, allow installs from the browser or Files app you used for this download; you can revoke that permission afterwards.
+Download the signed APK from the [Android tablet release](https://github.com/ValeriusAMP/daily-dashboard/releases/tag/v1.3.0-android.2). It requires Android 10 or later and a current Android System WebView. Open the downloaded APK on the tablet to install. If Android asks, allow installs from the browser or Files app you used for this download; you can revoke that permission afterwards.
 
 The tablet uses the same dashboard and Markdown task repository. Tasks and reminders are stored on the tablet, not synced with Windows. Tap **Tablet workspace** to import a desktop `tasks` folder into an empty board, or choose **Workspace menu → Export workspace backup** to save a ZIP. Export a backup before uninstalling: Android removes the app's private files on uninstall.
 

@@ -72,8 +72,7 @@ public final class DashboardActivity extends Activity {
     web.addJavascriptInterface(new Bridge(),"DashboardNative");
     layout.addView(web,new FrameLayout.LayoutParams(-1,-1));setContentView(layout);
     if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
-    // Requests are intercepted locally; the manifest grants no Internet permission.
-    web.getSettings().setBlockNetworkLoads(false);
+    // Leave network loads blocked. The WebView client serves bundled assets locally.
     web.loadUrl("https://"+HOST+"/index.html");
   }
 
