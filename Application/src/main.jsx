@@ -16,7 +16,7 @@ import ShortcutGuide from './ShortcutGuide';
 import TaskBadges from './TaskBadges';
 import GroupDialog from './GroupDialog';
 import './planning.css';
-import Alerts from './Alerts';
+import Alerts from './Alerts.jsx';
 const statuses=['todo','doing','done'],priorities=['high','medium','low'];
 const names={todo:'To do',doing:'Doing',done:'Done',high:'High',medium:'Medium',low:'Low'};
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
