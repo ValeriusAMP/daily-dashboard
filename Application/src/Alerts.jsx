@@ -18,6 +18,8 @@ export default function Alerts() {
   const [busy,setBusy] = useState(false), [confirm,setConfirm] = useState(null);
   const saving = useRef(false);
   const newButton = useRef(null), manageButton = useRef(null);
+  const scrollArea = useRef(null);
+  const [moreToRight,setMoreToRight] = useState(false);
   useEffect(() => {
     let mounted = true;
     call('listAlerts').then(value => {if(mounted)setItems(value);})
@@ -30,6 +32,27 @@ export default function Alerts() {
   },[]);
   const visible = (items ?? []).map(item => ({...item,status:alertStatus(item,today)}))
     .filter(item => item.status).sort((a,b) => order[a.status]-order[b.status] || byDate(a,b));
+  useEffect(() => {
+    const area = scrollArea.current;
+    if (!visible.length || !area) {setMoreToRight(false);return;}
+    const updateEdge = () => setMoreToRight(area.scrollWidth-area.clientWidth-area.scrollLeft>1);
+    const wheel = event => {
+      if (event.defaultPrevented || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
+      const max = area.scrollWidth-area.clientWidth;
+      const scale = event.deltaMode===1?16:event.deltaMode===2?area.clientWidth:1;
+      const next = Math.max(0,Math.min(max,area.scrollLeft+event.deltaY*scale));
+      if (Math.abs(next-area.scrollLeft)<1) return;
+      event.preventDefault();
+      area.scrollLeft=next;
+    };
+    const observer = new ResizeObserver(updateEdge);
+    observer.observe(area);
+    observer.observe(area.firstElementChild);
+    area.addEventListener('scroll',updateEdge,{passive:true});
+    area.addEventListener('wheel',wheel,{passive:false});
+    updateEdge();
+    return () => {observer.disconnect();area.removeEventListener('scroll',updateEdge);area.removeEventListener('wheel',wheel);};
+  },[visible.length]);
   const dismiss = () => {
     if(saving.current)return;
     setPanel(panel==='form' && fromManage?'manage':null);
@@ -70,7 +93,7 @@ export default function Alerts() {
     <button ref={manageButton} className="icon-button alert-tool" title={visible.length?`Manage reminders (${visible.length} visible)`:'Manage reminders'} aria-label="Manage reminders" disabled={!items} onClick={() => {setPanel('manage');setError('');}}><Bell size={15} aria-hidden="true"/>{visible.length>0 && <span aria-hidden="true">{visible.length}</span>}</button>
     <button ref={newButton} className="icon-button alert-tool" title="New reminder" aria-label="New reminder" disabled={!items} onClick={() => openForm()}><Plus size={15} aria-hidden="true"/></button>
     {!panel && errorMessage}
-    <div className={visible.length?'alerts-scroll':undefined} role={visible.length?'region':undefined} aria-label={visible.length?'Visible reminders':undefined} tabIndex={visible.length?0:undefined} aria-live="polite">
+    <div ref={scrollArea} className={visible.length?'alerts-scroll':undefined} data-more-right={visible.length>0 && moreToRight?true:undefined} role={visible.length?'region':undefined} aria-label={visible.length?'Visible reminders':undefined} aria-live="polite">
       {visible.length>0 && <ul className="alerts-list">{visible.map(item => <li key={item.id} className={`alert-card alert-${item.status}`}>
         <Bell size={15} className="alert-bell" aria-hidden="true"/>
         <div className="alert-copy"><strong title={item.title}>{item.title}</strong><span className="alert-state"><span>{labels[item.status]}</span> · {dateLabel(item.date)}</span></div>
