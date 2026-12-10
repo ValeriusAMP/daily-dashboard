@@ -1,0 +1,44 @@
+/* Only the Android shell and explicit tablet-preview builds opt in. */
+.tablet-layout .masthead{height:76px;padding-inline:24px;gap:20px}
+.tablet-layout .nav-toolbar{padding-inline:24px;gap:10px}
+.tablet-layout .nav-toolbar nav{gap:16px;flex-shrink:0}
+.tablet-layout .toolbar-actions{gap:8px}
+.tablet-layout .search-box input{width:clamp(104px,14vw,175px);min-height:44px;font-size:13px}
+.tablet-layout .search-box kbd{display:none}
+.tablet-layout :is(.folder-switch,.primary-button,.icon-button,.add-task,.shortcut-trigger,.nav-toolbar nav>button,.group-filter-bar select,.new-group-button,.text-button){min-height:44px}
+.tablet-layout :is(.icon-button,.dashboard-alerts .alert-tool,.dashboard-alerts .alert-done){min-width:44px}
+.tablet-layout .alert-card{min-height:46px}
+.tablet-layout .alerts-scroll{touch-action:pan-x}
+.tablet-layout .board-pane{padding:22px 24px 0}
+.tablet-layout .page-heading{margin-bottom:14px}
+.tablet-layout .board-grid{grid-template-columns:52px repeat(3,minmax(136px,1fr));gap:0 10px;grid-template-rows:43px repeat(3,minmax(110px,auto));min-height:0}
+.tablet-layout .card-open{min-height:54px;padding-block:9px}
+.tablet-layout .card-title{font-size:13px}
+.tablet-layout .tablet-card-actions{margin-left:auto;flex-shrink:0;color:var(--muted)}
+.tablet-layout .task-card .card-archive{display:none}
+.tablet-layout .add-task{visibility:visible;opacity:1;touch-action:manipulation}
+.tablet-layout .workspace-footer{padding-inline:24px;min-height:48px}
+.tablet-layout .editor-scroll{padding-inline:22px}
+.tablet-layout .resize-handle{display:none}
+.tablet-layout .editor-panel{width:clamp(350px,36vw,530px);max-width:none}
+.tablet-layout .workspace.writing .editor-panel{width:100%}
+@media(orientation:landscape) and (min-width:960px){
+ .tablet-layout .workspace.has-editor:not(.writing) .board-pane{padding-inline:14px}
+ .tablet-layout .workspace.has-editor:not(.writing) .board-grid{grid-template-columns:44px repeat(3,minmax(120px,1fr));gap:0 6px}
+ .tablet-layout .workspace.has-editor:not(.writing) .card-open{padding-inline:8px 0}
+}
+@media(orientation:portrait),(max-width:959px){
+ .tablet-layout .workspace.has-editor .board-pane{display:none}
+ .tablet-layout .workspace.has-editor .editor-panel{width:100%;border-left:0}
+ .tablet-layout .nav-toolbar{height:auto;min-height:0;flex-wrap:wrap;gap:0 10px}
+ .tablet-layout .nav-toolbar nav{height:54px}
+ .tablet-layout .dashboard-alerts{flex:1 1 0;margin:0}
+ .tablet-layout .toolbar-actions{width:100%;border-top:1px solid var(--line);padding-block:4px}
+ .tablet-layout .search-box{flex:1;min-width:0}
+ .tablet-layout .search-box input{width:100%}
+}
+@media(max-width:520px){
+ .tablet-layout .masthead,.tablet-layout .nav-toolbar{padding-inline:12px}
+ .tablet-layout .board-pane{padding-inline:12px}
+ .tablet-layout .board-grid{grid-template-columns:40px repeat(3,minmax(140px,1fr))}
+}

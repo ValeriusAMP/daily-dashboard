@@ -1,5 +1,11 @@
 # Daily Dashboard · v1.3.0
 
+## Android tablet
+
+Download the signed APK from the [Android tablet release](https://github.com/ValeriusAMP/daily-dashboard/releases/tag/v1.3.0-android.1). It requires Android 10 or later and a current Android System WebView. Open the downloaded APK on the tablet to install. If Android asks, allow installs from the browser or Files app you used for this download; you can revoke that permission afterwards.
+
+The tablet uses the same dashboard and Markdown task repository. Tasks and reminders are stored on the tablet, not synced with Windows. Tap **Tablet workspace** to import a desktop `tasks` folder into an empty board, or choose **Workspace menu → Export workspace backup** to save a ZIP. Export a backup before uninstalling: Android removes the app's private files on uninstall.
+
 ## Install or update on Windows x64
 
 Download the Setup EXE from [GitHub Releases](https://github.com/ValeriusAMP/daily-dashboard/releases/latest). For an installed copy, close Daily Dashboard and run the new installer using the same Windows account, install scope, and destination. Do not uninstall first. The installer replaces app files; your task folder and desktop preferences live separately. Back up the task folder before updating.

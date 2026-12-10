@@ -19,3 +19,8 @@ Application/test-results/
 Thumbs.db
 Desktop.ini
 .DS_Store
+*.apk
+*.jks
+*.keystore
+*.p12
+*.idsig
