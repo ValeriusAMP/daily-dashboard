@@ -1,4 +1,10 @@
-# Daily Dashboard · v1.2.0
+# Daily Dashboard · v1.3.0
+
+## Install or update on Windows x64
+
+Download the Setup EXE from [GitHub Releases](https://github.com/ValeriusAMP/daily-dashboard/releases/latest). For an installed copy, close Daily Dashboard and run the new installer using the same Windows account, install scope, and destination. Do not uninstall first. The installer replaces app files; your task folder and desktop preferences live separately. Back up the task folder before updating.
+
+Starting with v1.3.0, **Workspace menu → Check for updates** opens the release page. It does not download or run anything automatically. The installer is unsigned; if Windows policy blocks it, don't disable the protection. If you already use the source launcher, update the existing checkout and run **Run Dashboard Locally.cmd** from the same checkout to keep its local profile.
 
 ## Alerts
 

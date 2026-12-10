@@ -40,6 +40,7 @@ app.whenReady().then(async () => {
       } else if (action === 'list') value = repo ? await repo.list(!!args[0]) : { tasks: [], issues: [], folder: null };
       else if (action === 'listAlerts') value = await readAlerts(alertsFile);
       else if (action === 'saveAlerts') value = await writeAlerts(alertsFile, args[0]);
+      else if (action === 'checkUpdates') { await shell.openExternal('https://github.com/ValeriusAMP/daily-dashboard/releases/latest'); value = true; }
       else if (!repo) throw Error('Choose a task folder first.');
       else if (action === 'create') value = await repo.create(args[0]);
       else if (action === 'createGroup') value = await repo.createGroup(args[0]);

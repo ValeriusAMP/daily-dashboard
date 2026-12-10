@@ -1,4 +1,13 @@
-# VC Daily Dashboard 1.2.0
+# VC Daily Dashboard 1.3.0
+
+- Adds a compact Alerts strip in the board toolbar, with one-time and monthly reminders, optional advance notice, overdue status, and one-click completion.
+- **Workspace menu → Check for updates** opens the GitHub release page. It does not install updates automatically.
+
+**Windows x64:** Run `VC-Daily-Dashboard-Setup-1.3.0-x64.exe` for a fresh installation. To upgrade an installed copy, close the app and run the same installer with the same Windows account, install scope, and destination. Do not uninstall first. Back up your task folder before updating. The installer is unsigned. If Windows policy blocks it, do not disable protections; existing source-launcher users can update their current checkout instead.
+
+Verification covers automated tests, browser interaction, the production build, and Windows package integrity. A Windows in-place upgrade on a user's machine was not exercised.
+
+## Previous release: 1.2.0
 
 Source paths mentioned below are relative to `Application/`. Installers remain in the project root's `release/` folder.
 

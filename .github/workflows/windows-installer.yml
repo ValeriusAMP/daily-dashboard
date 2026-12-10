@@ -1,0 +1,38 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Application
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Application/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm test
+      - run: node scripts/install-electron.cjs
+      - run: npm run package
+      - run: node scripts/check-release-integrity.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-installer
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            Application/release/VC-Daily-Dashboard-Setup-*-x64.exe
+            Application/release/SHA256SUMS.txt
+            Application/THIRD-PARTY-NOTICES.txt
