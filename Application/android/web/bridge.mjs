@@ -26,6 +26,7 @@ const actions={
   async create(...args){return (await repo()).create(...args);},
   async update(...args){return (await repo()).update(...args);},
   async createGroup(...args){return (await repo()).createGroup(...args);},
+  async deleteGroup(...args){return (await repo()).deleteGroup(...args);},
   async remove(...args){return (await repo()).remove(...args);},
   async restore(...args){return (await repo()).restore(...args);},
   listAlerts(){return unwrap(native.action('listAlerts',''));},
@@ -33,7 +34,8 @@ const actions={
   clipboardRead(){return unwrap(native.action('clipboardRead',''));},
   clipboardWrite(text){return unwrap(native.action('clipboardWrite',text));},
   openLink(url){return unwrap(native.action('openLink',url));},
-  checkUpdates(){return actions.openLink('https://github.com/ValeriusAMP/daily-dashboard/releases');},
+  checkUpdates(){return {mode:'offline'};},
+  openUpdatePage(){return actions.openLink('https://github.com/ValeriusAMP/daily-dashboard/releases');},
   reveal(){return picker('reveal','');},
   async exportArchive(){
     const r=await repo();

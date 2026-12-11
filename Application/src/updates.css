@@ -1,0 +1,5 @@
+.update-notice{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--elevated);color:var(--ink)}
+.update-notice .primary-button{padding-block:6px}
+.update-notice .text-button{padding:6px}
+.tablet-layout .update-notice button{min-height:44px}
+.update-progress progress{accent-color:var(--red);width:100px}

@@ -24,6 +24,23 @@ function parse(raw, filename) {
 }
 function validDate(date) { return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date; }
 function publicTask(t) { const { _doc, _raw, _prefix, ...result } = t; return result; }
+const transientRead=e=>['EBUSY','EAGAIN','EPERM','EACCES'].includes(e.code);
+const temporarilyUnavailable=()=>Object.assign(Error('A task file is temporarily unavailable. Your draft is still open; retry when it becomes available.'),{code:'EBUSY'});
+async function readListedTask(file){
+  try{return await fs.readFile(file,'utf8');}
+  catch(error){if(error.code==='ENOENT')throw temporarilyUnavailable();throw error;}
+}
+async function retryRead(operation){
+  for(let attempt=0;;attempt++)try{return await operation();}catch(error){
+    if(!transientRead(error)||attempt>=2)throw error;
+    await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)));
+  }
+}
+function withoutDeletedGroup(task,deletedIds){
+  if(!deletedIds.has(task.group_id))return task;
+  const {group_id,group_name,...ungrouped}=task;
+  return ungrouped;
+}
 async function atomic(file, content) {
   const temp = file + '.' + crypto.randomUUID() + '.tmp';
   try { await fs.writeFile(temp, content, { flag: 'wx' }); await fs.rename(temp, file); }
@@ -36,39 +53,64 @@ class Repository {
   list(trash=false){return this.run(()=>this._list(trash));}
   async _list(trash = false) {
     const dir = path.join(this.folder, trash ? '.dashboard/trash' : 'tasks');
-    const tasks = [], issues = [], ids = new Set();
+    const tasks = [], issues = [], unavailableFiles = [], ids = new Set();
     for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       try {
         const task = parse(await fs.readFile(path.join(dir, entry.name), 'utf8'), entry.name);
         if (ids.has(task.id)) { issues.push(`${entry.name}: Duplicate task ID`); continue; }
         ids.add(task.id); tasks.push(publicTask(task));
-      } catch (e) { issues.push(`${entry.name}: ${e.message}`); }
+      } catch (e) {
+        if (transientRead(e)||e.code==='ENOENT') unavailableFiles.push(entry.name);
+        issues.push(`${entry.name}: ${e.message}`);
+      }
     }
-    const groups=await this._readGroups(),known=new Set(groups.map(g=>g.id));
-    for(const task of tasks)if(task.group_id&&!known.has(task.group_id)){groups.push({id:task.group_id,name:task.group_name||('Recovered group '+task.group_id.slice(0,8))});known.add(task.group_id);}
-    return { tasks:tasks.map(task=>({...task,...(task.group_id?{group_name:groups.find(g=>g.id===task.group_id).name}:{})})), groups, issues, folder: this.folder };
+    const registry=await this._readGroupRegistry(),groups=registry.groups,known=new Set(groups.map(g=>g.id));
+    for(const task of tasks)if(task.group_id&&!registry.deletedIds.has(task.group_id)&&!known.has(task.group_id)){groups.push({id:task.group_id,name:task.group_name||('Recovered group '+task.group_id.slice(0,8))});known.add(task.group_id);}
+    return { tasks:tasks.map(raw=>{const task=withoutDeletedGroup(raw,registry.deletedIds);return task.group_id?{...task,group_name:groups.find(g=>g.id===task.group_id).name}:task;}), groups, issues, unavailableFiles, folder: this.folder };
   }
   async _find(id, trash = false) {
     const listing = await this._list(trash);
     if (listing.issues.some(x => x.includes('Duplicate task ID'))) throw Error('Resolve duplicate task IDs before changing documents.');
     const task = listing.tasks.find(t => t.id === id);
+    if (!task&&listing.unavailableFiles.length)throw temporarilyUnavailable();
     if (!task) throw Error('This task was removed outside the app. Your draft is still available.');
     const file = path.join(this.folder, trash ? '.dashboard/trash' : 'tasks', task.filename);
-    return { task: parse(await fs.readFile(file, 'utf8'), task.filename), file };
+    return { task: parse(await readListedTask(file), task.filename), file };
   }
-  async _readGroups(){
-    let data;try{data=JSON.parse(await fs.readFile(path.join(this.folder,'.dashboard/groups.json'),'utf8'));}catch(e){if(e.code==='ENOENT')return [];throw Error('Group definitions need review: '+e.message);}
+  async _readGroupRegistry(){
+    let data;
+    try{data=JSON.parse(await retryRead(()=>fs.readFile(path.join(this.folder,'.dashboard/groups.json'),'utf8')));}
+    catch(e){if(e.code==='ENOENT')return {groups:[],deletedIds:new Set()};if(transientRead(e))throw e;throw Error('Group definitions need review: '+e.message);}
     if(data.schema_version!==1||!Array.isArray(data.groups))throw Error('Invalid group definitions. The file was left unchanged.');
     const ids=new Set(),names=new Set();
     for(const group of data.groups){if(typeof group.id!=='string'||!group.id||typeof group.name!=='string'||!group.name.trim()||group.name.length>80||ids.has(group.id)||names.has(group.name.toLocaleLowerCase()))throw Error('Invalid or duplicate group definitions. The file was left unchanged.');ids.add(group.id);names.add(group.name.toLocaleLowerCase());}
-    return data.groups;
+    const deleted=data.deleted_ids===undefined?[]:data.deleted_ids;
+    if(!Array.isArray(deleted)||deleted.some(id=>typeof id!=='string'||!id||ids.has(id))||new Set(deleted).size!==deleted.length)throw Error('Invalid deleted group definitions. The file was left unchanged.');
+    return {groups:data.groups,deletedIds:new Set(deleted)};
   }
+  _writeGroupRegistry(groups,deletedIds){return atomic(path.join(this.folder,'.dashboard/groups.json'),JSON.stringify({schema_version:1,groups,deleted_ids:[...deletedIds]},null,2));}
   createGroup(name){return this.run(async()=>{
     const {normalizeGroupName}=await import('./planning.mjs');name=normalizeGroupName(name);
     const {groups}=await this._list();if(groups.some(g=>g.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error('A group with this name already exists.');
-    const group={id:crypto.randomUUID(),name};await atomic(path.join(this.folder,'.dashboard/groups.json'),JSON.stringify({schema_version:1,groups:[...groups,group]},null,2));return group;
+    const group={id:crypto.randomUUID(),name};await this._writeGroupRegistry([...groups,group],(await this._readGroupRegistry()).deletedIds);return group;
   });}
+  async _groupDeletionListings(){
+    const active=await this._list(),trash=await this._list(true);
+    if(active.issues.length||trash.issues.length)throw Error('Resolve the workspace file issues before removing a group.');
+    return [active,trash];
+  }
+  deleteGroup(id){return this.run(async()=>{
+    if(typeof id!=='string'||!id)throw Error('Invalid group identity.');
+    const [active,trash]=await this._groupDeletionListings();
+    if(![...active.groups,...trash.groups].some(group=>group.id===id))throw Error('This group is no longer available.');
+    const {groups,deletedIds}=await this._readGroupRegistry();
+    // An explicit removal suppresses recovered membership without rewriting Markdown.
+    deletedIds.add(id);
+    await this._writeGroupRegistry(groups.filter(group=>group.id!==id),deletedIds);
+    const result=await this._list();return {...result,trash:(await this._list(true)).tasks};
+  });}
+
   create(input) { return this.run(async () => {
     const id = crypto.randomUUID(), title = input.title?.trim() || 'Untitled task';
     const meta = { schema_version: 1, id, title, status: statuses.includes(input.status) ? input.status : 'todo', priority: priorities.includes(input.priority) ? input.priority : 'medium', order: Date.now(), archived: false };
@@ -82,12 +124,13 @@ class Repository {
   }); }
   update(id, patch, revision) { return this.run(async () => {
     let found;
-    try { found = await this._find(id); }
-    catch (e) { await this.keepConflict(id, patch); e.code = 'CONFLICT'; throw e; }
+    try { found = await retryRead(()=>this._find(id)); }
+    catch (e) { if(transientRead(e))throw e; await this.keepConflict(id, patch); e.code = 'CONFLICT'; throw e; }
     const { task, file } = found;
     if (task.revision !== revision) { await this.keepConflict(id, patch); const e = Error('This file changed outside the app. Your draft has been preserved.'); e.code = 'CONFLICT'; throw e; }
     const {updatePlannedTask}=await import('./planning.mjs');
-    const listing=await this._list();
+    const listing=await retryRead(async()=>{const result=await this._list();if(result.unavailableFiles.includes(task.filename))throw temporarilyUnavailable();return result;});
+    const {deletedIds}=await this._readGroupRegistry();
     if(patch.group_id){if(!listing.groups.some(g=>g.id===patch.group_id))throw Error('This group is no longer available.');}
     let plan;try{plan=updatePlannedTask(listing.tasks,id,patch,revision,{now:this.now(),newId:()=>crypto.randomUUID()});}catch(e){if(e.code==='CONFLICT')await this.keepConflict(id,patch);throw e;}
     let changedMeta=false;
@@ -95,7 +138,7 @@ class Repository {
     for(const key of ['title','status','priority','due'])if(patch[key]!==undefined)set(key,plan.task[key]||undefined);
     // False and zero are valid values, so set those without truthiness coercion.
     for(const key of ['archived','order'])if(patch[key]!==undefined)set(key,plan.task[key]);
-    if(patch.group_id!==undefined){set('group_id',patch.group_id||undefined);set('group_name',patch.group_id?listing.groups.find(g=>g.id===patch.group_id).name:undefined);}
+    if(patch.group_id!==undefined&&(patch.group_id||!deletedIds.has(task.group_id))){set('group_id',patch.group_id||undefined);set('group_name',patch.group_id?listing.groups.find(g=>g.id===patch.group_id).name:undefined);}
     if(patch.recurrence!==undefined){
       if(!plan.task.recurrence)set('recurrence',undefined);
       else for(const key of ['frequency','weekdays','template','series_id'])if(JSON.stringify(task.recurrence?.[key])!==JSON.stringify(plan.task.recurrence[key])){changedMeta=true;task._doc.setIn(['recurrence',key],plan.task.recurrence[key]);}
@@ -103,7 +146,7 @@ class Repository {
     if(plan.task.recurrence_next_id!==task.recurrence_next_id)set('recurrence_next_id',plan.task.recurrence_next_id);
     const prefix=changedMeta?'---\n'+task._doc.toString()+'---\n':task._prefix;
     const raw=prefix+(patch.body===undefined?task.body:patch.body);
-    if(hash(await fs.readFile(file,'utf8'))!==revision){await this.keepConflict(id,patch);const e=Error('The file changed while saving. Your draft is preserved.');e.code='CONFLICT';throw e;}
+    if(hash(await retryRead(()=>readListedTask(file)))!==revision){await this.keepConflict(id,patch);const e=Error('The file changed while saving. Your draft is preserved.');e.code='CONFLICT';throw e;}
     let nextTask=null;
     if(plan.created){
       const {body,revision:ignored,...metadata}=plan.created;
@@ -113,7 +156,7 @@ class Repository {
       catch(e){if(e.code==='CONFLICT')await this.keepConflict(id,patch);throw e;}
       nextTask=publicTask(parse(nextRaw,filename));
     }else await atomic(file,raw);
-    return {...publicTask(parse(raw,task.filename)),...(nextTask?{next_occurrence:nextTask}:{})};
+    return {...withoutDeletedGroup(publicTask(parse(raw,task.filename)),deletedIds),...(nextTask?{next_occurrence:nextTask}:{})};
   }); }
 
   async keepConflict(id, patch) {

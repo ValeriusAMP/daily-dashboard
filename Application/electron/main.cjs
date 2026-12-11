@@ -5,6 +5,7 @@ const { mkdirSync } = require('node:fs');
 const { Repository } = require('./repository.cjs');
 const installCloseGuard = require('./close-guard.cjs');
 const {readAlerts, writeAlerts} = require('./alert-store.cjs');
+const {findWindowsUpdate,windowsReleasePage}=require('./update-check.cjs');
 let win, repo;
 const dev = process.env.DASHBOARD_DEV === '1';
 app.setName('VC Daily Dashboard');
@@ -40,10 +41,12 @@ app.whenReady().then(async () => {
       } else if (action === 'list') value = repo ? await repo.list(!!args[0]) : { tasks: [], issues: [], folder: null };
       else if (action === 'listAlerts') value = await readAlerts(alertsFile);
       else if (action === 'saveAlerts') value = await writeAlerts(alertsFile, args[0]);
-      else if (action === 'checkUpdates') { await shell.openExternal('https://github.com/ValeriusAMP/daily-dashboard/releases/latest'); value = true; }
+      else if (action === 'checkUpdates') value=!app.isPackaged||process.platform!=='win32'?{mode:'source'}:await findWindowsUpdate(app.getVersion());
+      else if (action === 'openUpdatePage') {await shell.openExternal(windowsReleasePage(args[0]));value=true;}
       else if (!repo) throw Error('Choose a task folder first.');
       else if (action === 'create') value = await repo.create(args[0]);
       else if (action === 'createGroup') value = await repo.createGroup(args[0]);
+      else if (action === 'deleteGroup') value = await repo.deleteGroup(args[0]);
       else if (action === 'update') value = await repo.update(...args);
       else if (action === 'remove') value = await repo.remove(...args);
       else if (action === 'restore') value = await repo.restore(...args);
