@@ -39,27 +39,31 @@ async function openEditor(t,target=url) {
   return {page,editor,trigger:page.getByRole('button',{name:'Format Markdown'})};
 }
 
-test('tap opens linear categories and Bold wraps only the selected text', async t => {
-  const {page,editor,trigger} = await openEditor(t);
-  await trigger.tap({timeout:2000});
-  const menu = page.getByRole('group',{name:'Formatting list'});
-  await menu.getByRole('button',{name:'Style',exact:true}).tap();
-  await menu.getByRole('button',{name:'Bold',exact:true}).tap();
-  await expect(editor).toHaveText('**alpha** beta');
-  await expect(menu).toBeHidden();
-  await expect.poll(() => page.evaluate(() => getSelection().toString())).toBe('alpha');
-});
-
 test('holding text, sliding through two rings, and releasing applies exactly one command', async t => {
   const {page,editor}=await openEditor(t);
   const cdp=await page.context().newCDPSession(page);
   const origin=await editor.evaluate(()=>{const r=getSelection().getRangeAt(0).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
   const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{...p,id:1}]:[]});
+  await expect(page.getByRole('button',{name:'Format Markdown'})).toHaveCount(0);
   const wheel=page.locator('.inline-format-wheel');
   const center=async locator=>{const r=await locator.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};};
   await touch('touchStart',origin);
   await expect(wheel).toBeVisible({timeout:1800});
   await expect(wheel.locator('path[data-wheel-ring="category"]')).toHaveCount(5);
+  const labelsFit=()=>wheel.evaluate(el=>{
+    const svg=el.querySelector('svg.inline-format-wheel-face'),inv=svg.getScreenCTM().inverse();
+    return ['category','command'].flatMap(kind=>[...el.querySelectorAll(`.inline-format-${kind}`)].flatMap((label,i)=>{
+      const path=svg.querySelectorAll(`[data-wheel-ring="${kind}"]`)[i];
+      const range=document.createRange();range.selectNodeContents(label.lastChild);
+      return [...range.getClientRects()].every(r=>[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].every(([x,y])=>path.isPointInFill(new DOMPoint(x,y).matrixTransform(inv))))?[]:[label.textContent];
+    }));
+  });
+  expect(await labelsFit()).toEqual([]);
+  for(const [category,command] of [['Paragraph','Normal paragraph'],['Lists','Checklist'],['Insert','Horizontal divider'],['Editing','Select all']]){
+    await touch('touchMove',await center(wheel.getByText(category,{exact:true})));
+    await expect(wheel.getByText(command,{exact:true})).toBeVisible();
+    expect(await labelsFit(),`${category} label containment`).toEqual([]);
+  }
   await touch('touchMove',await center(wheel.getByText('Style',{exact:true})));
   const bold=wheel.getByText('Bold',{exact:true});
   await expect(bold).toBeVisible();
@@ -86,24 +90,11 @@ test('holding text, sliding through two rings, and releasing applies exactly one
   await expect(editor).toHaveText('**alpha** beta');
 });
 
-test('keyboard activation opens the list and Escape returns focus to the trigger', async t => {
-  const {page,trigger}=await openEditor(t);
-  await trigger.press('Enter');
-  const menu=page.getByRole('group',{name:'Formatting list'});
-  const style=menu.getByRole('button',{name:'Style',exact:true});
-  await expect(style).toBeFocused();
-  await style.press('Enter');
-  await expect(menu.getByRole('button',{name:'Bold',exact:true})).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(menu).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
 test('tablet editor text leaves the native context menu untouched', async t => {
   const {page,editor,trigger}=await openEditor(t);
   const allowed=await editor.evaluate(el=>el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})));
   expect(allowed).toBe(true);
-  await expect(trigger).toHaveAttribute('aria-expanded','false');
+  await expect(trigger).toHaveCount(0);
   await expect(page.getByRole('menu',{name:'Document formatting'})).toBeHidden();
 });
 

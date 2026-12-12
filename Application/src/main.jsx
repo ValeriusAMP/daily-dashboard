@@ -87,8 +87,8 @@ function App(){
  const open=async t=>{if(!await flush())return;if(selected===t.id){setSelected(null);setExpanded(false);return;}selectedCache.current=t;setSelected(t.id);setExpanded(false);};
  const close=async force=>{if(force===true||await flush()){setSelected(null);setExpanded(false);}};
  useEffect(()=>window.dashboard?.onBack?.(async()=>{
-  const format=document.querySelector('.tablet-format-panel');
-  if(format){format.querySelector('[aria-label="Close formatting"]')?.click();return false;}
+  const wheel=document.querySelector('.inline-format-wheel');
+  if(wheel){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));return false;}
   const dialog=[...document.querySelectorAll('[role="dialog"]')].at(-1);
   if(dialog){dialog.querySelector('.utility-dialog-header button')?.click();return false;}
   if(adding){setAdding(null);return false;}

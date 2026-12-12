@@ -4,7 +4,7 @@ import {AlignLeft,List,PenLine,Plus,Type} from 'lucide-react';
 import {formatGroups} from './editorCommands.mjs';
 import './inlineFormatWheel.css';
 
-const hold=420,slop=12,extent=214,step=2*Math.PI/formatGroups.length;
+const hold=420,slop=12,extent=250,step=2*Math.PI/formatGroups.length;
 const familyIcons=[Type,AlignLeft,List,Plus,PenLine];
 const position=(a,r)=>({x:Math.sin(a)*r,y:-Math.cos(a)*r});
 function segment(id,label,a,inner,outer,span){
@@ -13,8 +13,8 @@ function segment(id,label,a,inner,outer,span){
  const path=`M ${xy(start,outer)} A ${outer} ${outer} 0 0 1 ${xy(end,outer)} L ${xy(end,inner)} A ${inner} ${inner} 0 0 0 ${xy(start,inner)} Z`;
  return {id,label,a,inner,outer,span,path,...position(a,(inner+outer)/2)};
 }
-const categories=formatGroups.map((group,i)=>segment(i,group.label,i*step,43,116,step-.11));
-const commandRings=formatGroups.map((group,i)=>group.items.map(([id,label],j,items)=>segment(id,label,i*step+(j-(items.length-1)/2)*.48,133,201,.405)));
+const categories=formatGroups.map((group,i)=>segment(i,group.label,i*step,43,138,step-.11));
+const commandRings=formatGroups.map((group,i)=>group.items.map(([id,label],j,items)=>segment(id,label,i*step+(j-(items.length-1)/2)*.53,155,236,.455)));
 const commands=i=>commandRings[i]||[];
 const hit=(segments,x,y)=>{
  const r=Math.hypot(x,y),a=Math.atan2(x,-y);
@@ -90,7 +90,7 @@ export default function InlineFormatWheel({host,editor,onAction}){
  const outer=commands(wheel.group), clip=`${id}-format-glass`, sheen=`${id}-format-sheen`, accent=`${id}-format-red`;
  const item=(p,active,kind,Icon)=> <span key={p.id} className={`inline-format-item inline-format-${kind}`} data-highlight={active} style={{'--x':`${p.x}px`,'--y':`${p.y}px`}}>{Icon&&<Icon size={18}/>}{p.label}</span>;
  const glass=(p,ring,active)=><path key={p.id} d={p.path} data-wheel-ring={ring} data-highlight={active} style={{fill:`url(#${active?accent:sheen})`}}/>;
- return createPortal(<div className="inline-format-wheel" aria-hidden="true" style={{left:wheel.x,top:wheel.y,'--wheel-scale':wheel.scale}}>
+ return createPortal(<div className="inline-format-wheel" aria-hidden="true" style={{left:wheel.x,top:wheel.y,'--wheel-scale':wheel.scale,'--wheel-extent':`${extent}px`}}>
   <div className="inline-format-blur" style={{clipPath:`url(#${clip})`}}/>
   <svg className="inline-format-wheel-face" viewBox={`${-extent} ${-extent} ${extent*2} ${extent*2}`}>
     <defs>

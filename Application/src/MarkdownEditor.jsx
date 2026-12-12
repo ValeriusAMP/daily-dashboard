@@ -10,7 +10,7 @@ import ContextMenu from './ContextMenu';
 import {createLiveMarkdown} from './liveMarkdown.mjs';
 import './liveMarkdown.css';
 import Dialog from './Dialog';
-import TabletFormatMenu from './TabletFormatMenu';
+
 import InlineFormatWheel from './InlineFormatWheel';
 import {formatGroups,runFormat,insertBlock,tableMarkdown,linkAtSelection,insertLink} from './editorCommands.mjs';
 
@@ -81,7 +81,7 @@ export default function MarkdownEditor({value,onChange,source,taskId}) {
     else insertLink(view,picker,picker.label,picker.url);
     dismissPicker();
   };
-  return <>{tabletFormatting&&<><TabletFormatMenu key={taskId} onAction={id=>action.current(id)}/><InlineFormatWheel key={`wheel-${taskId}`} host={host} editor={editor} onAction={id=>action.current(id)}/></>}<div className={`markdown-editor ${source?'source':'live'}`} ref={host} onContextMenu={tabletFormatting?undefined:context}/>{notice&&<p className="editor-command-notice" role="alert">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss editor notice">Dismiss</button></p>}
+  return <>{tabletFormatting&&<InlineFormatWheel key={`wheel-${taskId}`} host={host} editor={editor} onAction={id=>action.current(id)}/>}<div className={`markdown-editor ${source?'source':'live'}`} ref={host} onContextMenu={tabletFormatting?undefined:context}/>{notice&&<p className="editor-command-notice" role="alert">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss editor notice">Dismiss</button></p>}
     {menu&&<ContextMenu {...menu} items={formatGroups} label="Document formatting" onAction={id=>action.current(id)} onClose={()=>{setMenu(null);focusEditor();}}/>}
     {picker&&<Dialog title={picker.kind==='table'?'Insert table':'Insert / edit link'} onClose={dismissPicker}><form className="insert-form" onSubmit={submit}>{picker.kind==='table'?<><p className="dialog-intro">A header row is included. Choose the number of data rows and columns.</p><div className="insert-dimensions"><label>Rows<input data-autofocus aria-label="Table rows" type="number" min="1" max="20" required value={picker.rows} onChange={e=>setPicker({...picker,rows:e.target.value})}/></label><label>Columns<input aria-label="Table columns" type="number" min="1" max="10" required value={picker.columns} onChange={e=>setPicker({...picker,columns:e.target.value})}/></label></div></>:<><label>Text<input data-autofocus aria-label="Link text" value={picker.label} onChange={e=>setPicker({...picker,label:e.target.value})}/></label><label>Address<input aria-label="Link address" required value={picker.url} pattern="[^\s]+" onChange={e=>setPicker({...picker,url:e.target.value})}/></label></>}<div className="insert-actions"><button type="button" className="text-button" onClick={dismissPicker}>Cancel</button><button className="primary-button" type="submit">{picker.kind==='table'?'Insert table':'Save link'}</button></div></form></Dialog>}
   </>;
