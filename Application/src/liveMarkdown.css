@@ -20,4 +20,3 @@
 .markdown-editor.live .cm-line.cm-md-table-header{font-weight:500;background:var(--focus-wash);border-top:1px solid var(--line)}
 .markdown-editor.live .cm-line.cm-md-table-divider{min-height:4px;font-size:2px;line-height:4px}
 .markdown-editor.live .cm-md-rule{display:inline-block;width:100%;height:1px;vertical-align:middle;background:var(--line)}
-.markdown-editor.live .cm-line.cm-md-raw{font:12px/1.9 Consolas,monospace;background:var(--focus-wash);padding:2px 4px!important;min-height:26px}

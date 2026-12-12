@@ -32,7 +32,7 @@ The browser at `http://127.0.0.1:5173` is a separate **design preview** with exa
 - Add a task inside a cell to inherit its status and priority. The top New task action defaults to To do / Medium.
 - Drag between cells to change status and priority; drop onto a card to insert before it, or onto empty cell space to append.
 - Open a task to edit its title, status, priority, deadline and Markdown. Changes autosave after 650 ms. The save indicator confirms when the file has been written.
-- Live preview keeps native editable lines: single-click to edit formatted text, double-click to reveal that block's Markdown, and Escape to return to formatting. Enter continues lists/checklists on the correct line; an empty item exits the list. Source mode shows the entire Markdown body. Checkboxes can be toggled directly. Ctrl-click a standard HTTP/HTTPS link to open it in your browser.
+- Live preview keeps native editable lines: edit and select formatted text in place, and use **Source** to view the raw Markdown. Enter continues lists/checklists on the correct line; an empty item exits the list. Source mode shows the entire Markdown body. Checkboxes can be toggled directly. Ctrl-click a standard HTTP/HTTPS link to open it in your browser.
 - Expand the editor for longer writing. Drag its left edge to resize; a focused divider also accepts Left/Right arrow keys.
 - Search titles and body content with the search box (`Ctrl K` or `/`). Search scope explicitly selects active or archived tasks.
 - Use the sun/moon button next to search to switch between dark and light mode. Dark is the initial default; your choice is remembered on this device. Light mode uses the original monogram paths with near-black letters and the original crimson character.

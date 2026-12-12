@@ -42,7 +42,14 @@ function commit(view, changes, selection) {
 }
 
 export function inlineStyle(view, marker) {
-  const {from, to, empty} = view.state.selection.main, doc = view.state.doc;
+  let {from, to, empty} = view.state.selection.main;
+  const doc = view.state.doc;
+  if (!empty && marker!=='`') {
+    const text=doc.sliceString(from,to), trimmed=text.trim();
+    if(!trimmed)return true;
+    from+=text.length-text.trimStart().length;
+    to=from+trimmed.length;
+  }
   const selected = doc.sliceString(from, to), size = marker.length;
   const hasStyle = count => marker==='*' ? count%2===1 : count>=size;
   const selectedRun=marker.startsWith('*')?(selected.match(/^\*+/)?.[0].length||0):size;

@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -30,6 +32,8 @@ public final class DashboardActivity extends Activity {
   Path root;
   int pending;
   String pendingContent;
+  ValueCallback<Uri[]> logoPicker;
+  static final int LOGO=70;
   static final int EXPORT=1, IMPORT=2, BACKUP=3;
 
   @Override public void onCreate(Bundle state) {
@@ -67,6 +71,15 @@ public final class DashboardActivity extends Activity {
           try{return new WebResourceResponse(mime==null?"application/octet-stream":mime,"UTF-8",getAssets().open("web"+name));}catch(IOException ignored){}
         }
         return new WebResourceResponse("text/plain","UTF-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+      }
+    });
+    web.setWebChromeClient(new WebChromeClient(){
+      @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){
+        if(logoPicker!=null||pending!=0){callback.onReceiveValue(null);return true;}
+        logoPicker=callback;
+        try{startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),LOGO);}
+        catch(Exception e){logoPicker=null;callback.onReceiveValue(null);}
+        return true;
       }
     });
     web.addJavascriptInterface(new Bridge(),"DashboardNative");
@@ -150,6 +163,11 @@ public final class DashboardActivity extends Activity {
   void finishPicker(String result){int id=pending;pending=0;pendingContent=null;if(id!=0)respond(id,result);}
   @Override protected void onActivityResult(int request,int result,Intent data){
     super.onActivityResult(request,result,data);
+    if(request==LOGO){
+      ValueCallback<Uri[]> callback=logoPicker;logoPicker=null;
+      if(callback!=null){Uri selected=result==RESULT_OK&&data!=null?data.getData():null;callback.onReceiveValue(selected!=null&&"content".equals(selected.getScheme())?new Uri[]{selected}:null);}
+      return;
+    }
     if(pending==0)return;
     if(result!=RESULT_OK||data==null||data.getData()==null){finishPicker("{\"value\":null}");return;}
     Uri uri=data.getData();String content=pendingContent;

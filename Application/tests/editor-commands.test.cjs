@@ -17,6 +17,12 @@ test('formatting wraps a selection, preserves it, toggles off and supports undo 
 test('empty inline formatting inserts markers and places the caret inside',async()=>{
   const {view,runFormat}=await fixture('A ',2);runFormat(view,'bold');assert.equal(view.state.doc.toString(),'A ****');assert.equal(view.state.selection.main.head,4);
 });
+test('bold keeps selected spaces outside Markdown delimiters',async()=>{
+  const text='- [ ]  Big update:  Export archive';
+  const {view,runFormat}=await fixture(text,6,text.indexOf('Export'));
+  runFormat(view,'bold');
+  assert.equal(view.state.doc.toString(),'- [ ]  **Big update:**  Export archive');
+});
 test('bold and italic can be combined and toggled independently',async()=>{
   const {view,runFormat}=await fixture('word',0,4);runFormat(view,'bold');runFormat(view,'italic');assert.equal(view.state.doc.toString(),'***word***');runFormat(view,'italic');assert.equal(view.state.doc.toString(),'**word**');runFormat(view,'bold');assert.equal(view.state.doc.toString(),'word');
 });
