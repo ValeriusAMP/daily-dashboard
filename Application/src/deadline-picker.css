@@ -1,0 +1,97 @@
+.tablet-deadline-property {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.tablet-deadline-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 62%;
+  min-height: 44px;
+  padding: 7px 9px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  touch-action: manipulation;
+}
+
+.tablet-deadline-trigger svg { color: var(--bright); }
+
+/* Use the dashboard palette even when backdrop filters aren't supported. */
+:root section.utility-dialog.tablet-deadline-dialog {
+  width: min(420px, calc(100vw - 16px));
+  padding: clamp(8px, 3vw, 22px);
+  color: var(--ink);
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--red);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 24px 72px #0005;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color:color-mix(in srgb, black, white)) {
+  :root section.utility-dialog.tablet-deadline-dialog {
+    background: linear-gradient(145deg,color-mix(in srgb,var(--ink) 8%,transparent),transparent 70%),color-mix(in srgb,var(--elevated) 94%,transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+}
+
+.tablet-deadline-dialog .utility-dialog-header { margin-bottom: 4px; }
+.tablet-deadline-dialog button {
+  color: inherit;
+  min-height: 44px;
+  border-radius: 6px;
+  touch-action: manipulation;
+}
+.tablet-deadline-dialog button[aria-disabled='true'] { opacity: .4; cursor: default; }
+:root .tablet-deadline-dialog button:not(:disabled, [aria-disabled='true']):hover {
+  color: var(--ink);
+  background: color-mix(in srgb,var(--red) 12%,transparent);
+}
+.tablet-deadline-dialog button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--bright);
+  outline-offset: -2px;
+}
+.tablet-deadline-dialog .utility-dialog-header button,
+.tablet-deadline-month button { min-width: 44px; }
+.tablet-deadline-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tablet-deadline-month h3 { margin: 0; text-align: center; font-size: 16px; }
+.tablet-deadline-grid { margin-block: 6px 12px; }
+.tablet-deadline-grid [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.tablet-deadline-grid [role='columnheader'] {
+  padding-block: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.tablet-deadline-grid button { width: 100%; padding: 0; }
+.tablet-deadline-grid button[aria-current='date'] { box-shadow: inset 0 0 0 1px var(--red); }
+:root .tablet-deadline-grid [aria-selected='true'] button,:root .tablet-deadline-grid [aria-selected='true'] button:hover { color:#fff;background:var(--red); }
+.tablet-deadline-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.tablet-deadline-actions button { padding-inline: 12px; }
+.tablet-deadline-actions button:last-child { color: var(--red); }

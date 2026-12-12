@@ -10,15 +10,20 @@ const seed = [
   ['Reading & inspiration', 'todo', 'low', 'Save a few [interesting links](https://example.com) and come back to them.\n']
 ].map(([title,status,priority,body,due],i)=>({id:`demo-${i}`,title,status,priority,body,due,order:i*1000,archived:false,revision:'0'}));
 export const isDesktop = !!window.dashboard;
+export const scrollPreview=!isDesktop&&import.meta.env.MODE==='tablet'&&new URLSearchParams(location.search).has('scroll-test');
+const taskKey=scrollPreview?'vc-scroll-preview-tasks':'vc-demo-tasks';
+const denseSeed=()=>['high','medium','low'].flatMap(priority=>['todo','doing','done'].flatMap(status=>Array.from({length:24},(_,order)=>({id:`scroll-${priority}-${status}-${order}`,title:`Scroll test · ${priority} ${status} ${order+1}`,priority,status,order,archived:false,revision:'0',body:'Synthetic scroll test task.'}))));
 const reviewPreview=!isDesktop&&new URLSearchParams(location.search).get('demo-updates')==='1';
 const reviewGroup={id:'preview-review',name:'Sample group'};
-let demo = JSON.parse(localStorage.getItem('vc-demo-tasks') || 'null') || (reviewPreview?seed.map((t,i)=>i===0?{...t,group_id:reviewGroup.id}:t):seed);
+let demo = JSON.parse(localStorage.getItem(taskKey) || 'null') || (scrollPreview?denseSeed():reviewPreview?seed.map((t,i)=>i===0?{...t,group_id:reviewGroup.id}:t):seed);
 export const supportsPlanning = true;
-const readSettings=()=>JSON.parse(localStorage.getItem('vc-demo-settings')||'null')||(reviewPreview?{groups:[reviewGroup]}:{});
+const settingsKey=scrollPreview?'vc-scroll-preview-settings':'vc-demo-settings';
+const alertsKey=scrollPreview?'vc-scroll-preview-alerts':'vc-demo-alerts';
+const readSettings=()=>JSON.parse(localStorage.getItem(settingsKey)||'null')||(reviewPreview&&!scrollPreview?{groups:[reviewGroup]}:{});
 const readGroups=()=>readSettings().groups||[];
-const readTasks=()=>JSON.parse(localStorage.getItem('vc-demo-tasks')||'null')||demo;
+const readTasks=()=>JSON.parse(localStorage.getItem(taskKey)||'null')||demo;
 const publicTask=(task,groups=readGroups())=>({...structuredClone(task),...(task.group_id?{group_name:groups.find(g=>g.id===task.group_id)?.name||''}:{})});
-function commitTasks(next){localStorage.setItem('vc-demo-tasks',JSON.stringify(next));demo=next;}
+function commitTasks(next){localStorage.setItem(taskKey,JSON.stringify(next));demo=next;}
 function validateGroup(id){if(id&&!readGroups().some(g=>g.id===id))throw Error('This group is no longer available.');}
 let exportingDemo=false;
 async function exportDemoArchive(){
@@ -49,9 +54,9 @@ async function exportDemoArchive(){
 export async function call(action, ...args) {
   if (isDesktop) { const result = await window.dashboard.call(action, ...args); if (result.error) throw Object.assign(Error(result.error), {code:result.code}); return result.value; }
   if(action==='exportArchive')return exportDemoArchive();
-  if(action==='listAlerts')return JSON.parse(localStorage.getItem('vc-demo-alerts')||'[]');
+  if(action==='listAlerts')return JSON.parse(localStorage.getItem(alertsKey)||'[]');
   if(action==='saveAlerts'){
-    localStorage.setItem('vc-demo-alerts', JSON.stringify(args[0]));return args[0];
+    localStorage.setItem(alertsKey, JSON.stringify(args[0]));return args[0];
   }
   if(action==='list'||action==='choose'){
     const groups=readGroups();return {tasks:readTasks().filter(t=>!!t.deleted===!!args[0]).map(t=>publicTask(t,groups)),groups,issues:[],folder:'Design preview'};
@@ -73,7 +78,7 @@ export async function call(action, ...args) {
   if(action==='createGroup'){
     const name=normalizeGroupName(args[0]),settings=readSettings(),groups=settings.groups||[];
     if(groups.some(g=>g.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error('A group with this name already exists.');
-    const group={id:crypto.randomUUID(),name};localStorage.setItem('vc-demo-settings',JSON.stringify({...settings,groups:[...groups,group]}));return group;
+    const group={id:crypto.randomUUID(),name};localStorage.setItem(settingsKey,JSON.stringify({...settings,groups:[...groups,group]}));return group;
   }
   if(action==='deleteGroup'){
     const id=args[0],settings=readSettings(),groups=readGroups().filter(g=>g.id!==id);
@@ -83,7 +88,7 @@ export async function call(action, ...args) {
       const {group_id,group_name,...ungrouped}=t;
       return {...ungrouped,revision:crypto.randomUUID()};
     });
-    commitTasks(next);localStorage.setItem('vc-demo-settings',JSON.stringify({...settings,groups}));
+    commitTasks(next);localStorage.setItem(settingsKey,JSON.stringify({...settings,groups}));
     return {...await call('list'),trash:(await call('list',true)).tasks};
   }
   if(action==='remove'||action==='restore'){
@@ -91,7 +96,7 @@ export async function call(action, ...args) {
     task.deleted=action==='remove';commitTasks(next);return true;
   }
   if(action==='settings'){
-    const settings={...readSettings(),...args[0]};if(args[0])localStorage.setItem('vc-demo-settings',JSON.stringify(settings));return settings;
+    const settings={...readSettings(),...args[0]};if(args[0])localStorage.setItem(settingsKey,JSON.stringify(settings));return settings;
   }
   if(action==='openLink'&&/^https?:\/\//i.test(args[0])){window.open(args[0],'_blank','noopener,noreferrer');return true;}
   if(action==='reveal')return true;

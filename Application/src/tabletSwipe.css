@@ -1,0 +1,6 @@
+.tablet-swipe-zone{display:flex;flex:1;min-width:0;min-height:40px;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:11px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tablet-swipe-zone svg{color:var(--red);flex:none}
+.tablet-swipe-zone span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tablet-layout .editor-toolbar:has(.tablet-swipe-zone){gap:6px}
+.tablet-layout .editor-toolbar:has(.tablet-swipe-zone) .save-state{white-space:nowrap}
+@media(max-width:520px){.tablet-swipe-zone span{display:none}}

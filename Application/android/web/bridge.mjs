@@ -6,11 +6,17 @@ const native=window.DashboardNative;
 const workspace='/Tablet workspace';
 let ready;
 const repo=()=>ready ??= new repository.Repository(workspace).init().catch(error=>{ready=null;throw error;});
-let closeHandler;
+let closeHandler,backHandler,backPending=false;
 let responseId=0;
 const pending=new Map();
 window.dashboardNativeResult=(id,result)=>{const resolve=pending.get(id);if(resolve){pending.delete(id);resolve(result);}};
-window.dashboardBeforeBack=async()=>{try{if(!closeHandler||await closeHandler())native.finishActivity();}catch{ /* leave the unsaved editor open */ }};
+window.dashboardBeforeBack=async()=>{
+  if(backPending)return;
+  backPending=true;
+  try{const handle=backHandler||closeHandler;if(!handle||await handle())native.finishActivity();}
+  catch{ /* leave the unsaved editor open */ }
+  finally{backPending=false;}
+};
 window.dashboardSaveOnPause=()=>{closeHandler?.().catch(()=>{});};
 function picker(kind,name,content='') {
   const id=++responseId;
@@ -70,7 +76,7 @@ const actions={
     });
   }
 };
-window.dashboard={platform:'android',onBeforeClose(fn){closeHandler=fn;return ()=>{closeHandler=null;};},async call(action,...args){
+window.dashboard={platform:'android',onBeforeClose(fn){closeHandler=fn;return ()=>{closeHandler=null;};},onBack(fn){backHandler=fn;return ()=>{backHandler=null;};},async call(action,...args){
   try {if(!Object.prototype.hasOwnProperty.call(actions,action))throw Error('Unknown operation');return {value:await actions[action](...args)};}
   catch(error){return {error:error.message,code:error.code};}
 }};
