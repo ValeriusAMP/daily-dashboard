@@ -148,7 +148,8 @@ public final class DashboardActivity extends Activity {
       if(pending!=0){respond(id,fail(new IOException("A file dialog is already open")));return;}
       pending=id;pendingContent=content;
       try{
-        if(kind.equals("export")) createDocument(EXPORT,"application/json",name);
+        if(kind.equals("pinLogo")||kind.equals("refreshLogo"))finishPicker(reply(homeShortcut(content,kind.equals("pinLogo"))));
+        else if(kind.equals("export")) createDocument(EXPORT,"application/json",name);
         else if(kind.equals("reveal")) createDocument(BACKUP,"application/zip","Daily-Dashboard-workspace.zip");
         else if(kind.equals("workspace")) new AlertDialog.Builder(DashboardActivity.this)
           .setTitle("Tablet workspace").setMessage("Tasks are stored as Markdown on this tablet. Import copies files into this workspace; your original folder is not changed.")
@@ -157,6 +158,28 @@ public final class DashboardActivity extends Activity {
         else finishPicker(fail(new IOException("Unknown file dialog")));
       }catch(Exception e){finishPicker(fail(e));}
     });}
+  }
+  boolean homeShortcut(String logo,boolean request) throws IOException {
+    android.content.pm.ShortcutManager manager=getSystemService(android.content.pm.ShortcutManager.class);
+    if(manager==null){if(request)throw new IOException("Your launcher does not support pinned shortcuts.");return false;}
+    String id="daily-dashboard-personal";
+    boolean pinned=manager.getPinnedShortcuts().stream().anyMatch(item->id.equals(item.getId()));
+    if(!request&&!pinned)return false;
+    android.graphics.drawable.Icon icon=android.graphics.drawable.Icon.createWithResource(this,getApplicationInfo().icon);
+    if(!logo.isEmpty()){
+      String prefix="data:image/png;base64,";
+      if(!logo.startsWith(prefix)||logo.length()>=400000)throw new IOException("Invalid logo");
+      byte[] bytes=android.util.Base64.decode(logo.substring(prefix.length()),android.util.Base64.DEFAULT);
+      android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length);
+      if(bitmap==null||bitmap.getWidth()>192||bitmap.getHeight()>192)throw new IOException("Could not use the logo");
+      icon=android.graphics.drawable.Icon.createWithBitmap(bitmap);
+    }
+    android.content.pm.ShortcutInfo shortcut=new android.content.pm.ShortcutInfo.Builder(this,id)
+      .setShortLabel("Daily Dashboard").setIcon(icon)
+      .setIntent(new Intent(this,DashboardActivity.class).setAction(Intent.ACTION_VIEW)).build();
+    if(pinned){if(!manager.updateShortcuts(Collections.singletonList(shortcut))&&request)throw new IOException("Shortcut update was unavailable. Try again later.");return true;}
+    if(!manager.isRequestPinShortcutSupported()||!manager.requestPinShortcut(shortcut,null))throw new IOException("Your launcher did not accept the shortcut.");
+    return true;
   }
   void createDocument(int request,String type,String name){startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE,name),request);}
   void respond(int id,String result){web.evaluateJavascript("window.dashboardNativeResult?.("+id+","+JSONObject.quote(result)+")",null);}

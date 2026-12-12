@@ -26,6 +26,8 @@ function picker(kind,name,content='') {
   });
 }
 const actions={
+  pinLogo(logo){return picker('pinLogo','',logo);},
+  refreshLogo(logo){return picker('refreshLogo','',logo||'');},
   async list(...args){return (await repo()).list(...args);},
   async choose(){const chosen=await picker('workspace','');if(!chosen)return null;ready=null;return actions.list();},
   async settings(...args){return (await repo()).settings(...args);},

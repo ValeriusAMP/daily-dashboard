@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { mkdirSync } = require('node:fs');
@@ -41,6 +41,17 @@ app.whenReady().then(async () => {
       } else if (action === 'list') value = repo ? await repo.list(!!args[0]) : { tasks: [], issues: [], folder: null };
       else if (action === 'listAlerts') value = await readAlerts(alertsFile);
       else if (action === 'saveAlerts') value = await writeAlerts(alertsFile, args[0]);
+      else if (action === 'setWindowLogo') {
+        const logo=args[0];
+        if(logo===null)win.setIcon(path.join(__dirname,'icon.png'));
+        else {
+          if(typeof logo!=='string'||logo.length>=400000||!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(logo))throw Error('Invalid logo');
+          const image=nativeImage.createFromDataURL(logo);
+          if(image.isEmpty()||image.getSize().width>192||image.getSize().height>192)throw Error('Could not use the logo');
+          win.setIcon(image);
+        }
+        value=true;
+      }
       else if (action === 'checkUpdates') value=!app.isPackaged||process.platform!=='win32'?{mode:'source'}:await findWindowsUpdate(app.getVersion());
       else if (action === 'openUpdatePage') {await shell.openExternal(windowsReleasePage(args[0]));value=true;}
       else if (!repo) throw Error('Choose a task folder first.');

@@ -11,8 +11,8 @@
 .markdown-editor.live .cm-md-checkbox{width:14px;height:14px;margin:0 9px 0 0;vertical-align:-1px;accent-color:var(--red);cursor:pointer}
 .markdown-editor.live .cm-line.cm-md-quote{border-left:2px solid var(--red);padding-left:14px!important;color:var(--muted)}
 .markdown-editor.live .cm-md-inline-code{font:12px/1.8 Consolas,monospace;background:var(--focus-wash);border-radius:3px;padding:2px 3px}
-.markdown-editor.live .cm-md-link{color:#dca4af!important;text-decoration:underline;text-underline-offset:3px}
-:root[data-theme=light] .markdown-editor.live .cm-md-link{color:#9c3449!important}
+.markdown-editor.live .cm-md-link{color:var(--accent-soft)!important;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=light] .markdown-editor.live .cm-md-link{color:var(--red)!important}
 .markdown-editor.live .cm-line.cm-md-code-line{font:12px/1.9 Consolas,monospace;background:var(--focus-wash);padding:0 12px!important;min-height:23px}
 .markdown-editor.live .cm-line.cm-md-fence-line{min-height:10px;line-height:10px;font-size:8px}
 .markdown-editor.live .cm-line.cm-md-table-line{font:11px/1.7 Inter,sans-serif;min-height:34px;border-bottom:1px solid var(--line)}

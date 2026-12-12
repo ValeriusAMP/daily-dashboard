@@ -1,6 +1,6 @@
 /* Quiet focus cues remain visible without a bright red rectangle. */
-:root{--focus-ring:rgba(206,120,135,.4);--focus-wash:rgba(var(--accent-rgb),.045);--focus-line:rgba(206,120,135,.5)}
-:root[data-theme=light]{--focus-ring:rgba(160,70,85,.36);--focus-wash:rgba(var(--accent-rgb),.025);--focus-line:rgba(160,70,85,.46)}
+:root{--focus-ring:rgba(var(--accent-bright-rgb),.4);--focus-wash:rgba(var(--accent-rgb),.045);--focus-line:rgba(var(--accent-bright-rgb),.5)}
+:root[data-theme=light]{--focus-ring:rgba(var(--accent-rgb),.36);--focus-wash:rgba(var(--accent-rgb),.025);--focus-line:rgba(var(--accent-rgb),.46)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:1px solid var(--focus-ring);outline-offset:3px}
 .editor-title:focus-visible{outline:none;background:linear-gradient(90deg,var(--focus-line),transparent 80%) left bottom/100% 1px no-repeat}
 .headline-form input:focus-visible,.new-task-dialog>input:focus-visible{outline:none;border-bottom-color:var(--focus-line);box-shadow:none;background:var(--focus-wash)}

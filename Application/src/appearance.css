@@ -5,6 +5,8 @@
 :root[data-accent=copper]{--accent-rgb:160,71,22;--accent-bright-rgb:237,144,81}
 :root:not([data-accent=crimson])[data-accent]{--number-accent:var(--bright)}
 :root[data-theme=light]:not([data-accent=crimson])[data-accent]{--number-accent:var(--red)}
+:root{--accent-soft:color-mix(in srgb,var(--bright) 60%,var(--ink));--accent-hover:color-mix(in srgb,var(--red) 82%,var(--bright));caret-color:var(--bright);accent-color:var(--red)}
+:root[data-theme=light]{caret-color:var(--red)}
 .brand-logo{display:grid;place-items:center;flex:none;padding:0;border-radius:5px}
 .brand-logo img{display:block;object-fit:contain}
 .brand-logo:hover{background:var(--focus-wash)}
